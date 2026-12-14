@@ -3,6 +3,7 @@ import express, { Request, Response } from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import { connectDatabase } from "./config/database.js";
+import { createDatabaseSchema } from "./config/databaseSchema.js";
 
 // Load environment variables
 dotenv.config();
@@ -33,11 +34,16 @@ app.get("/api/health", (req: Request, res: Response) => {
   });
 });
 
-// Start the server after connecting to the database
+// Start the server
 const startServer = async (): Promise<void> => {
   try {
+    // Connect to Neon PostgreSQL
     await connectDatabase();
 
+    // Create database tables
+    await createDatabaseSchema();
+
+    // Start Express
     app.listen(PORT, () => {
       console.log(
         `Amora Dining API running on http://localhost:${PORT}`
