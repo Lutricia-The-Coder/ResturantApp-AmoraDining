@@ -17,7 +17,6 @@ const getJwtSecret = (): string => {
   if (!secret) {
     throw new Error("JWT_SECRET is missing from the .env file.");
   }
-
   return secret;
 };
 
@@ -79,7 +78,6 @@ export const registerUser = async (
   );
 
   const user: UserProfile = result.rows[0];
-
   const token = generateToken(user);
 
   return { user, token };
