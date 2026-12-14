@@ -7,6 +7,7 @@ import { createDatabaseSchema } from "./config/databaseSchema.js";
 import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import profileRoutes from "./routes/profileRoutes.js";
+import foodRoutes from "./routes/foodRoutes.js";
 
 // Load environment variables
 dotenv.config();
@@ -29,6 +30,9 @@ app.use("/api/users", userRoutes);
 
 // Customer profile routes.
 app.use("/api/profile", profileRoutes);
+
+// Food routes.
+app.use("/api/food", foodRoutes);
 
 // Welcome route
 app.get("/", (req: Request, res: Response) => {
