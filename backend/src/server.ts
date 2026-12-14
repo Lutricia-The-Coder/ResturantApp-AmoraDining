@@ -2,6 +2,7 @@
 import express, { Request, Response } from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import { connectDatabase } from "./config/database.js";
 
 // Load environment variables
 dotenv.config();
@@ -32,7 +33,20 @@ app.get("/api/health", (req: Request, res: Response) => {
   });
 });
 
-// Start the server
-app.listen(PORT, () => {
-  console.log(`Amora Dining API running on http://localhost:${PORT}`);
-});
+// Start the server after connecting to the database
+const startServer = async (): Promise<void> => {
+  try {
+    await connectDatabase();
+
+    app.listen(PORT, () => {
+      console.log(
+        `Amora Dining API running on http://localhost:${PORT}`
+      );
+    });
+  } catch (error) {
+    console.error("Unable to start Amora Dining API:", error);
+    process.exit(1);
+  }
+};
+
+startServer();
