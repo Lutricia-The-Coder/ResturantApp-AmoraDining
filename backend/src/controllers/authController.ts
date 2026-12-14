@@ -33,6 +33,7 @@ export const register = async (
 };
 
 // Log in an existing user.
+
 export const login = async (
   req: Request,
   res: Response
