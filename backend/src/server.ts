@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import { connectDatabase } from "./config/database.js";
 import { createDatabaseSchema } from "./config/databaseSchema.js";
 import authRoutes from "./routes/authRoutes.js";
+
 // Load environment variables
 dotenv.config();
 
