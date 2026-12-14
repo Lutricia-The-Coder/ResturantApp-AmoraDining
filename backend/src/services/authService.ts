@@ -2,13 +2,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import pool from "../config/database.js";
-
-import {
-  RegisterUserInput,
-  LoginUserInput,
-  UserProfile,
-  AuthTokenPayload,
-} from "../types/authTypes.js";
+import {RegisterUserInput,LoginUserInput, UserProfile,AuthTokenPayload,} from "../types/authTypes.js";
 
 // Get the JWT secret from the environment variables.
 const getJwtSecret = (): string => {
