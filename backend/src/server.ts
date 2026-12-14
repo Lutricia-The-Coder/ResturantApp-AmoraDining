@@ -6,6 +6,7 @@ import { connectDatabase } from "./config/database.js";
 import { createDatabaseSchema } from "./config/databaseSchema.js";
 import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import profileRoutes from "./routes/profileRoutes.js";
 
 // Load environment variables
 dotenv.config();
@@ -25,6 +26,9 @@ app.use("/api/auth", authRoutes);
 
 // Protected user routes.
 app.use("/api/users", userRoutes);
+
+// Customer profile routes.
+app.use("/api/profile", profileRoutes);
 
 // Welcome route
 app.get("/", (req: Request, res: Response) => {
