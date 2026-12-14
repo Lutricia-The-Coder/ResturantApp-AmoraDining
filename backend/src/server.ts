@@ -8,7 +8,7 @@ import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import profileRoutes from "./routes/profileRoutes.js";
 import foodRoutes from "./routes/foodRoutes.js";
-
+import customizationRoutes from "./routes/customizationRoutes.js";
 // Load environment variables
 dotenv.config();
 
@@ -33,6 +33,9 @@ app.use("/api/profile", profileRoutes);
 
 // Food routes.
 app.use("/api/food", foodRoutes);
+
+// Customization routes.
+app.use("/api/customizations", customizationRoutes);
 
 // Welcome route
 app.get("/", (req: Request, res: Response) => {

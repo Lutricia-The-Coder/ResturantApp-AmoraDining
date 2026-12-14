@@ -60,6 +60,31 @@ const databaseSchema = `
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
   );
 
+    -- Food customisation options (sides, drinks and extras)
+  CREATE TABLE IF NOT EXISTS food_customization_options (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    food_item_id UUID NOT NULL REFERENCES food_items(id)
+      ON DELETE CASCADE,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    option_type VARCHAR(20) NOT NULL
+      CHECK (option_type IN ('side', 'drink', 'extra')),
+    additional_price NUMERIC(10, 2) NOT NULL DEFAULT 0
+      CHECK (additional_price >= 0),
+    is_available BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  );
+
+  -- Optional ingredients customers can remove
+  CREATE TABLE IF NOT EXISTS optional_ingredients (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    food_item_id UUID NOT NULL REFERENCES food_items(id)
+      ON DELETE CASCADE,
+    name VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  );
+
+  
   -- Customer shopping carts
   CREATE TABLE IF NOT EXISTS carts (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
