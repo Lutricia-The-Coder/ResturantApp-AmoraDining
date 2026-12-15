@@ -39,7 +39,6 @@ export interface OrderItem {
 
 export interface CreateOrderInput {
   delivery_address: string;
-  payment_method_reference: string;
 }
 
 export interface OrderItemResponse extends OrderItem {

@@ -4,6 +4,7 @@ import {
   createOrder,
   getCustomerOrders,
   getCustomerOrderById,
+  verifyCustomerPayment,
 } from "../services/orderService.js";
 
 export const checkout = async (
@@ -11,8 +12,7 @@ export const checkout = async (
   res: Response
 ): Promise<void> => {
   try {
-    const userId = req.user!.userId;
-    const { delivery_address, payment_method_reference } = req.body;
+    const { delivery_address } = req.body;
 
     if (
       !delivery_address ||
@@ -25,52 +25,37 @@ export const checkout = async (
       return;
     }
 
-    if (
-      !payment_method_reference ||
-      typeof payment_method_reference !== "string" ||
-      !payment_method_reference.trim()
-    ) {
-      res.status(400).json({
-        message: "A valid payment method is required.",
-      });
-      return;
-    }
-
-    const order = await createOrder(userId, {
+    const order = await createOrder(req.user!.userId, {
       delivery_address: delivery_address.trim(),
-      payment_method_reference:
-        payment_method_reference.trim(),
     });
 
     res.status(201).json({
-      message: "Order created successfully.",
+      message: "Order created. Continue to Paystack to complete payment.",
       order,
     });
   } catch (error) {
     const message =
       error instanceof Error
         ? error.message
-        : "Unable to complete checkout.";
+        : "Unable to create order.";
 
     res.status(400).json({ message });
   }
 };
-
 export const getMyOrders = async (
   req: Request,
   res: Response
 ): Promise<void> => {
   try {
-    const userId = req.user!.userId;
-    const orders = await getCustomerOrders(userId);
+    const orders = await getCustomerOrders(req.user!.userId);
 
     res.status(200).json({
-      message: "Orders retrieved successfully.",
+      message: "Order history retrieved successfully.",
       orders,
     });
   } catch {
     res.status(500).json({
-      message: "Unable to retrieve orders.",
+      message: "Unable to retrieve order history.",
     });
   }
 };
@@ -110,5 +95,35 @@ export const getMyOrderById = async (
     res.status(500).json({
       message: "Unable to retrieve order.",
     });
+  }
+};
+
+export const verifyPayment = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  try {
+    const { reference } = req.body;
+
+    if (!reference || typeof reference !== "string") {
+      res.status(400).json({
+        message: "A valid payment reference is required.",
+      });
+      return;
+    }
+
+    const result = await verifyCustomerPayment(
+      req.user!.userId,
+      reference
+    );
+
+    res.status(200).json(result);
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Unable to verify payment.";
+
+    res.status(400).json({ message });
   }
 };

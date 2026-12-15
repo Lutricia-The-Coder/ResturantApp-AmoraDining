@@ -1,17 +1,19 @@
 
 import pool from "../config/database.js";
 import type { PoolClient } from "pg";
-import type {
-  CreateOrderInput,
-  OrderResponse,
-  OrderItemResponse,
-} from "../types/orderTypes.js";
+import type {CreateOrderInput,OrderResponse, OrderItemResponse,} from "../types/orderTypes.js";
+import { initializePaystackPayment } from "./paystackService.js";
+import { verifyPaystackPayment } from "./paystackService.js";
 
 export const createOrder = async (
   userId: string,
   orderData: CreateOrderInput
-): Promise<OrderResponse> => {
+) => {
   const client: PoolClient = await pool.connect();
+
+  let order: any;
+  let orderItems: OrderItemResponse[] = [];
+  let customerEmail = "";
 
   try {
     await client.query("BEGIN");
@@ -27,6 +29,18 @@ export const createOrder = async (
     }
 
     const cartId = cartResult.rows[0].id;
+
+    // Get the customer's email.
+    const customerResult = await client.query(
+      `SELECT email FROM users WHERE id = $1`,
+      [userId]
+    );
+
+    if (customerResult.rows.length === 0) {
+      throw new Error("Customer account not found.");
+    }
+
+    customerEmail = customerResult.rows[0].email;
 
     // Get cart items and current food item details.
     const cartItemsResult = await client.query(
@@ -63,36 +77,14 @@ export const createOrder = async (
       );
     }
 
-    // Calculate the total using the stored cart unit prices.
+    // Calculate the order total.
     const totalAmount = cartItemsResult.rows.reduce(
       (total, item) =>
         total + Number(item.unit_price) * Number(item.quantity),
       0
     );
 
-    // Get the customer's saved payment method.
-    const paymentResult = await client.query(
-      `SELECT card_brand, card_last_four, payment_method_reference
-       FROM users
-       WHERE id = $1`,
-      [userId]
-    );
-
-    if (paymentResult.rows.length === 0) {
-      throw new Error("Customer account not found.");
-    }
-
-    const paymentMethod = paymentResult.rows[0];
-
-    if (
-      !paymentMethod.payment_method_reference ||
-      paymentMethod.payment_method_reference !==
-        orderData.payment_method_reference
-    ) {
-      throw new Error("Invalid payment method.");
-    }
-
-    // Create the order.
+    // Create the order with payment still pending.
     const orderResult = await client.query(
       `INSERT INTO orders (
          user_id,
@@ -105,24 +97,19 @@ export const createOrder = async (
          card_brand,
          card_last_four
        )
-       VALUES ($1, $2, $3, $4, 'pending', 'pending', $5, $6, $7)
+       VALUES ($1, $2, $3, $4, 'pending', 'pending', NULL, NULL, NULL)
        RETURNING *`,
       [
         userId,
         restaurantIds[0],
         orderData.delivery_address,
         totalAmount,
-        orderData.payment_method_reference,
-        paymentMethod.card_brand,
-        paymentMethod.card_last_four,
       ]
     );
 
-    const order = orderResult.rows[0];
+    order = orderResult.rows[0];
 
     // Save each food item in the order.
-    const orderItems: OrderItemResponse[] = [];
-
     for (const item of cartItemsResult.rows) {
       const itemResult = await client.query(
         `INSERT INTO order_items (
@@ -156,27 +143,63 @@ export const createOrder = async (
       });
     }
 
-    // Clear the cart after successfully saving the order.
-    await client.query(
-      `DELETE FROM cart_items WHERE cart_id = $1`,
-      [cartId]
-    );
-
+    // Save the pending order without clearing the cart.
     await client.query("COMMIT");
-
-    return {
-      ...order,
-      total_amount: Number(order.total_amount),
-      items: orderItems,
-    };
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
   } finally {
     client.release();
   }
-};
 
+  // Initialise payment after the order has been saved.
+  
+  // Initialise payment after the order has been saved.
+  try {
+    const payment = await initializePaystackPayment(
+      customerEmail,
+      Number(order.total_amount),
+      order.id
+    );
+
+    // Save the Paystack transaction reference.
+    const updatedOrderResult = await pool.query(
+      `UPDATE orders
+       SET payment_reference = $1,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE id = $2 AND user_id = $3
+       RETURNING *`,
+      [payment.reference, order.id, userId]
+    );
+
+    const updatedOrder = updatedOrderResult.rows[0];
+
+    if (!updatedOrder) {
+      throw new Error("Unable to save the payment reference.");
+    }
+
+    return {
+      ...updatedOrder,
+      total_amount: Number(updatedOrder.total_amount),
+      items: orderItems,
+      authorization_url: payment.authorization_url,
+      access_code: payment.access_code,
+      reference: payment.reference,
+    };
+  } catch (error) {
+    // Keep the cart, but mark the order's payment as failed.
+    await pool.query(
+      `UPDATE orders
+       SET payment_status = 'failed',
+           updated_at = CURRENT_TIMESTAMP
+       WHERE id = $1 AND user_id = $2`,
+      [order.id, userId]
+    );
+
+    throw error;
+  }
+
+}
 export const getCustomerOrders = async (
   userId: string
 ): Promise<OrderResponse[]> => {
@@ -252,5 +275,100 @@ export const getCustomerOrderById = async (
     ...order,
     total_amount: Number(order.total_amount),
     items,
+  };
+};
+
+export const verifyCustomerPayment = async (
+  userId: string,
+  reference: string
+) => {
+  // Find the order belonging to this customer.
+  const orderResult = await pool.query(
+    `SELECT * FROM orders
+     WHERE payment_reference = $1 AND user_id = $2`,
+    [reference, userId]
+  );
+
+  if (orderResult.rows.length === 0) {
+    throw new Error("Order or payment reference not found.");
+  }
+
+  const order = orderResult.rows[0];
+
+  // Avoid verifying an order that has already been paid.
+  if (order.payment_status === "paid") {
+    return {
+      success: true,
+      message: "This order has already been paid.",
+      orderId: order.id,
+    };
+  }
+
+  // Verify the transaction directly with Paystack.
+  const payment = await verifyPaystackPayment(reference);
+
+  // Confirm that the payment details match the order.
+  if (
+    payment.reference !== reference ||
+    Number(payment.amount) !==
+      Math.round(Number(order.total_amount) * 100) ||
+    payment.currency !== "ZAR"
+  ) {
+    throw new Error("Payment details could not be verified.");
+  }
+
+  // Handle a successful payment.
+  if (payment.status === "success") {
+    const client = await pool.connect();
+
+    try {
+      await client.query("BEGIN");
+
+      await client.query(
+        `UPDATE orders
+         SET payment_status = 'paid',
+             order_status = 'confirmed',
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1 AND user_id = $2`,
+        [order.id, userId]
+      );
+
+      // Clear the customer's cart only after successful payment.
+      await client.query(
+        `DELETE FROM cart_items
+         WHERE cart_id = (
+           SELECT id FROM carts WHERE user_id = $1
+         )`,
+        [userId]
+      );
+
+      await client.query("COMMIT");
+
+      return {
+        success: true,
+        message: "Payment successful. Your order is confirmed.",
+        orderId: order.id,
+      };
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  // Any non-successful Paystack result is treated as a failed payment.
+  await pool.query(
+    `UPDATE orders
+     SET payment_status = 'failed',
+         updated_at = CURRENT_TIMESTAMP
+     WHERE id = $1 AND user_id = $2`,
+    [order.id, userId]
+  );
+
+  return {
+    success: false,
+    message: "Payment was unsuccessful. Please try again.",
+    orderId: order.id,
   };
 };
