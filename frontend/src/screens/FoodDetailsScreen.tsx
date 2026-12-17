@@ -2,7 +2,9 @@
 import { useEffect } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Image,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -16,13 +18,16 @@ import {
 } from '../features/menu/menuSlice';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import type { RootStackParamList } from '../navigation/RootNavigator';
+import { addCartItem } from '../features/cart/cartSlice';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'FoodDetails'>;
 
-export default function FoodDetailsScreen({ route }: Props) {
+export default function FoodDetailsScreen({ route, navigation }: Props) {
   const dispatch = useAppDispatch();
   const { foodItemId } = route.params;
-
+const { isAuthenticated } = useAppSelector(
+  (state) => state.auth
+);
   const { selectedFoodItem, isLoading, error } = useAppSelector(
     (state) => state.menu
   );
@@ -34,6 +39,26 @@ export default function FoodDetailsScreen({ route }: Props) {
       dispatch(clearSelectedFoodItem());
     };
   }, [dispatch, foodItemId]);
+
+  const handleAddToCart = async () => {
+  if (!isAuthenticated) {
+    navigation.navigate('Auth');
+    return;
+  }
+
+  try {
+    await dispatch(
+      addCartItem({
+        food_item_id: foodItemId,
+        quantity: 1,
+      })
+    ).unwrap();
+
+    Alert.alert('Success', 'Item added to your cart.');
+  } catch {
+    Alert.alert('Error', 'Unable to add item to your cart.');
+  }
+};
 
   if (isLoading) {
     return (
@@ -80,8 +105,15 @@ export default function FoodDetailsScreen({ route }: Props) {
 
         <Text style={styles.sectionHeading}>Ingredients</Text>
         <Text style={styles.description}>
+            
           {selectedFoodItem.ingredients || 'No ingredients listed.'}
         </Text>
+        <Pressable
+  style={styles.addToCartButton}
+  onPress={handleAddToCart}
+>
+  <Text style={styles.addToCartButtonText}>Add to Cart</Text>
+</Pressable>
       </View>
     </ScrollView>
   );
@@ -144,4 +176,16 @@ const styles = StyleSheet.create({
     color: '#B00020',
     textAlign: 'center',
   },
+  addToCartButton: {
+  backgroundColor: '#153D30',
+  padding: 16,
+  borderRadius: 10,
+  alignItems: 'center',
+  marginTop: 30,
+},
+addToCartButtonText: {
+  color: '#FFFFFF',
+  fontSize: 16,
+  fontWeight: 'bold',
+},
 });

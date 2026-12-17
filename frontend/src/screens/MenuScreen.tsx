@@ -87,17 +87,26 @@ export default function MenuScreen({ navigation }: Props) {
 
         {isAuthenticated ? (
           <View style={styles.accountSection}>
-            <Text style={styles.welcomeText}>
-              Hi, {user?.name}
-            </Text>
+  <Text style={styles.welcomeText}>
+    Hi, {user?.name}
+  </Text>
 
-            <Pressable
-              style={styles.accountButton}
-              onPress={() => dispatch(logoutUser())}
-            >
-              <Text style={styles.accountButtonText}>Log Out</Text>
-            </Pressable>
-          </View>
+  <View style={styles.accountActions}>
+    <Pressable
+      style={styles.accountButton}
+      onPress={() => navigation.navigate('Cart')}
+    >
+      <Text style={styles.accountButtonText}>My Cart</Text>
+    </Pressable>
+
+    <Pressable
+      style={styles.accountButton}
+      onPress={() => dispatch(logoutUser())}
+    >
+      <Text style={styles.accountButtonText}>Log Out</Text>
+    </Pressable>
+  </View>
+</View>
         ) : (
           <Pressable
             style={styles.accountButton}
@@ -267,4 +276,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 20,
   },
+  accountActions: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: 8,
+},
 });
