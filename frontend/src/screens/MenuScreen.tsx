@@ -10,20 +10,29 @@ import {
   Text,
   View,
 } from 'react-native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import {
   loadCategories,
   loadFoodItems,
   loadFoodItemsByCategory,
 } from '../features/menu/menuSlice';
+import { logoutUser } from '../features/auth/authSlice';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import type { FoodItem } from '../features/menu/menuTypes';
+import type { RootStackParamList } from '../navigation/RootNavigator';
 
-export default function MenuScreen() {
+type Props = NativeStackScreenProps<RootStackParamList, 'Menu'>;
+
+export default function MenuScreen({ navigation }: Props) {
   const dispatch = useAppDispatch();
 
   const { categories, foodItems, isLoading, error } = useAppSelector(
     (state) => state.menu
+  );
+
+  const { isAuthenticated, user } = useAppSelector(
+    (state) => state.auth
   );
 
   useEffect(() => {
@@ -68,11 +77,36 @@ export default function MenuScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Amora Dining</Text>
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.heading}>Amora Dining</Text>
+          <Text style={styles.subtitle}>
+            Delicious meals, made with love.
+          </Text>
+        </View>
 
-      <Text style={styles.subtitle}>
-        Delicious meals, made with love.
-      </Text>
+        {isAuthenticated ? (
+          <View style={styles.accountSection}>
+            <Text style={styles.welcomeText}>
+              Hi, {user?.name}
+            </Text>
+
+            <Pressable
+              style={styles.accountButton}
+              onPress={() => dispatch(logoutUser())}
+            >
+              <Text style={styles.accountButtonText}>Log Out</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <Pressable
+            style={styles.accountButton}
+            onPress={() => navigation.navigate('Auth')}
+          >
+            <Text style={styles.accountButtonText}>Sign In</Text>
+          </Pressable>
+        )}
+      </View>
 
       <Text style={styles.sectionHeading}>Food Categories</Text>
 
@@ -127,6 +161,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     padding: 20,
   },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 25,
+  },
   heading: {
     fontSize: 30,
     fontWeight: 'bold',
@@ -136,7 +176,24 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#777777',
     marginTop: 5,
-    marginBottom: 25,
+  },
+  accountSection: {
+    alignItems: 'flex-end',
+  },
+  welcomeText: {
+    color: '#153D30',
+    fontWeight: '600',
+    marginBottom: 6,
+  },
+  accountButton: {
+    backgroundColor: '#153D30',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+  },
+  accountButtonText: {
+    color: '#FFFFFF',
+    fontWeight: '600',
   },
   sectionHeading: {
     fontSize: 20,

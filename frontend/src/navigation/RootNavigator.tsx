@@ -8,9 +8,14 @@ import {
 
 import { useAppSelector } from '../store/hooks';
 import AuthNavigator from './AuthNavigator';
-import HomeScreen from '../screens/HomeScreen';
+import MenuScreen from '../screens/MenuScreen';
 
-const Stack = createNativeStackNavigator();
+export type RootStackParamList = {
+  Menu: undefined;
+  Auth: undefined;
+};
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function RootNavigator() {
   const { isAuthenticated, isInitializing } = useAppSelector(
@@ -26,10 +31,13 @@ export default function RootNavigator() {
   }
 
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
-      {isAuthenticated ? (
-        <Stack.Screen name="Home" component={HomeScreen} />
-      ) : (
+    <Stack.Navigator
+      initialRouteName="Menu"
+      screenOptions={{ headerShown: false }}
+    >
+      <Stack.Screen name="Menu" component={MenuScreen} />
+
+      {!isAuthenticated && (
         <Stack.Screen name="Auth" component={AuthNavigator} />
       )}
     </Stack.Navigator>
