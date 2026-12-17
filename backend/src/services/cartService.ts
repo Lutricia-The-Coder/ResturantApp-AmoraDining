@@ -110,6 +110,8 @@ export const getCart = async (
 };
 
 // Add a food item to the cart.
+
+// Add a food item to the cart.
 export const addCartItem = async (
   userId: string,
   itemData: AddCartItemInput
@@ -140,6 +142,37 @@ export const addCartItem = async (
     Number(foodResult.rows[0].price) + additionalPrice;
 
   const cart = await getOrCreateCart(userId);
+
+  const existingItem = await pool.query(
+    `SELECT id, quantity
+     FROM cart_items
+     WHERE cart_id = $1
+       AND food_item_id = $2
+       AND customizations = $3::jsonb
+     LIMIT 1`,
+    [
+      cart.id,
+      itemData.food_item_id,
+      JSON.stringify(customizations),
+    ]
+  );
+
+  if (existingItem.rows.length > 0) {
+    const result = await pool.query(
+      `UPDATE cart_items
+       SET quantity = quantity + $1,
+           unit_price = $2
+       WHERE id = $3
+       RETURNING *`,
+      [
+        itemData.quantity,
+        unitPrice,
+        existingItem.rows[0].id,
+      ]
+    );
+
+    return result.rows[0];
+  }
 
   const result = await pool.query(
     `INSERT INTO cart_items (
