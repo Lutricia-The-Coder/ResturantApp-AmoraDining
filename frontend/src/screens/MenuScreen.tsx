@@ -111,6 +111,16 @@ export default function MenuScreen({ navigation }: Props) {
 >
   <Text style={styles.accountButtonText}>My Profile</Text>
 </Pressable>
+{user?.role === 'admin' && (
+  <Pressable
+    style={styles.accountButton}
+    onPress={() => navigation.navigate('AdminDashboard')}
+  >
+    <Text style={styles.accountButtonText}>
+      Admin Dashboard
+    </Text>
+  </Pressable>
+)}
   <Pressable
     style={styles.accountButton}
     onPress={() => dispatch(logoutUser())}

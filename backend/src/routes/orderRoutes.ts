@@ -5,9 +5,12 @@ import {
   getMyOrders,
   getMyOrderById,
   verifyPayment,
+  getAllCustomerOrders,
 } from "../controllers/orderController.js";
-import { authenticateUser } from "../middleware/authMiddleware.js";
-
+import {
+  authenticateUser,
+  authorizeAdmin,
+} from "../middleware/authMiddleware.js";
 const router = Router();
 
 // All order routes require authentication.
@@ -21,6 +24,14 @@ router.post("/verify-payment", authenticateUser, verifyPayment);
 
 // Retrieve the customer's order history.
 router.get("/", authenticateUser, getMyOrders);
+
+// Admin-only: retrieve all customer orders.
+router.get(
+  "/admin/all",
+  authenticateUser,
+  authorizeAdmin,
+  getAllCustomerOrders
+);
 
 // Retrieve one order by its ID.
 router.get("/:id", authenticateUser, getMyOrderById);

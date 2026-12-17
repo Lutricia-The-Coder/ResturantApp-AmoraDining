@@ -48,3 +48,8 @@ export interface OrderItemResponse extends OrderItem {
 export interface OrderResponse extends Order {
   items: OrderItemResponse[];
 }
+export interface AdminOrderResponse extends OrderResponse {
+  customer_name: string;
+  customer_surname: string;
+  customer_email: string;
+}

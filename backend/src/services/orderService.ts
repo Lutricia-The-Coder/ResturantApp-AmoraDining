@@ -1,7 +1,7 @@
 
 import pool from "../config/database.js";
 import type { PoolClient } from "pg";
-import type {CreateOrderInput,OrderResponse, OrderItemResponse,} from "../types/orderTypes.js";
+import type {CreateOrderInput,OrderResponse, OrderItemResponse, AdminOrderResponse} from "../types/orderTypes.js";
 import { initializePaystackPayment } from "./paystackService.js";
 import { verifyPaystackPayment } from "./paystackService.js";
 
@@ -371,4 +371,46 @@ export const verifyCustomerPayment = async (
     message: "Payment was unsuccessful. Please try again.",
     orderId: order.id,
   };
+};
+// Retrieve all orders for the admin dashboard.
+export const getAllOrders = async (): Promise<AdminOrderResponse[]> => {
+  const ordersResult = await pool.query(
+    `SELECT
+       o.*,
+       u.name AS customer_name,
+       u.surname AS customer_surname,
+       u.email AS customer_email
+     FROM orders o
+     INNER JOIN users u ON o.user_id = u.id
+     ORDER BY o.created_at DESC`
+  );
+
+  const orders: AdminOrderResponse[] = [];
+
+  for (const order of ordersResult.rows) {
+    const itemsResult = await pool.query(
+      `SELECT *
+       FROM order_items
+       WHERE order_id = $1
+       ORDER BY id`,
+      [order.id]
+    );
+
+    const items: OrderItemResponse[] = itemsResult.rows.map(
+      (item) => ({
+        ...item,
+        unit_price: Number(item.unit_price),
+        subtotal:
+          Number(item.unit_price) * Number(item.quantity),
+      })
+    );
+
+    orders.push({
+      ...order,
+      total_amount: Number(order.total_amount),
+      items,
+    });
+  }
+
+  return orders;
 };

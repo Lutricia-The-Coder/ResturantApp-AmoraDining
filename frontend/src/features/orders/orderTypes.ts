@@ -67,3 +67,14 @@ export interface OrderResponse {
   message: string;
   order: Order;
 }
+export interface AdminOrder extends Order {
+  customer_name: string;
+  customer_surname: string;
+  customer_email: string;
+}
+
+export interface AdminOrdersResponse {
+  success: boolean;
+  message: string;
+  orders: AdminOrder[];
+}

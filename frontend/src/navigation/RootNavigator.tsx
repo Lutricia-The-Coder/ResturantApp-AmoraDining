@@ -5,7 +5,7 @@ import {
   View,
   StyleSheet,
 } from 'react-native';
-
+import AdminRestaurantScreen from '../screens/AdminRestaurantScreen';
 import { useAppSelector } from '../store/hooks';
 import AuthNavigator from './AuthNavigator';
 import MenuScreen from '../screens/MenuScreen';
@@ -14,6 +14,8 @@ import CartScreen from '../screens/CartScreen';
 import CheckoutScreen from '../screens/CheckoutScreen';
 import OrderHistoryScreen from '../screens/OrderHistoryScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import AdminDashboardScreen from '../screens/AdminDashboardScreen';
+import AdminFoodScreen from '../screens/AdminFoodScreen';
 
 export type RootStackParamList = {
   Menu: undefined;
@@ -23,14 +25,17 @@ export type RootStackParamList = {
   Checkout: undefined;
   OrderHistory: undefined;
   Profile: undefined;
+  AdminDashboard: undefined;
+  AdminRestaurant: undefined;
+  AdminFood: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function RootNavigator() {
-  const { isAuthenticated, isInitializing } = useAppSelector(
-    (state) => state.auth
-  );
+  const { isAuthenticated, isInitializing, user } = useAppSelector(
+  (state) => state.auth
+);
 
   if (isInitializing) {
     return (
@@ -58,7 +63,22 @@ export default function RootNavigator() {
 /><Stack.Screen
   name="Profile"
   component={ProfileScreen}
+/>{user?.role === 'admin' && (
+  <>
+    <Stack.Screen
+      name="AdminDashboard"
+      component={AdminDashboardScreen}
+    />
+    <Stack.Screen
+      name="AdminRestaurant"
+      component={AdminRestaurantScreen}
+    />
+    <Stack.Screen
+  name="AdminFood"
+  component={AdminFoodScreen}
 />
+  </>
+)}
         </>
       )}
 

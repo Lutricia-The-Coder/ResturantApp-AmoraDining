@@ -32,6 +32,18 @@ export const getFoodItems = async (): Promise<FoodItem[]> => {
   return result.rows as FoodItem[];
 };
 
+
+// Retrieve all food items for the admin dashboard.
+export const getAllAdminFoodItems = async (): Promise<FoodItem[]> => {
+  const result = await pool.query(
+    `SELECT *
+     FROM food_items
+     ORDER BY name ASC`
+  );
+
+  return result.rows as FoodItem[];
+};
+
 // Retrieve food items belonging to a category.
 export const getFoodItemsByCategory = async (
   categoryId: string

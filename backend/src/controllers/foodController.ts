@@ -10,6 +10,7 @@ import {
   createFoodItem,
   updateFoodItem,
   deleteFoodItem,
+    getAllAdminFoodItems,
 } from "../services/foodService.js";
 
 // Retrieve all food categories.
@@ -51,6 +52,27 @@ export const getAllFoodItems = async (
     });
   }
 };
+
+// Retrieve all food items for the admin dashboard.
+export const getAllAdminFoodItemsController = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  try {
+    const foodItems = await getAllAdminFoodItems();
+
+    res.status(200).json({
+      success: true,
+      foodItems,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Unable to retrieve admin food items.",
+    });
+  }
+};
+
 
 // Retrieve food items by category.
 export const getCategoryFoodItems = async (

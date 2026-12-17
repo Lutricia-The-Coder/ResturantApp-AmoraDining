@@ -40,14 +40,15 @@ export const initializePaystackPayment = async (
         Authorization: `Bearer ${secretKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        email,
-        amount: Math.round(amount * 100),
-        currency: "ZAR",
-        metadata: {
-          order_id: orderId,
-        },
-      }),
+     body: JSON.stringify({
+  email,
+  amount: Math.round(amount * 100),
+  currency: "ZAR",
+  callback_url: process.env.PAYSTACK_CALLBACK_URL,
+  metadata: {
+    order_id: orderId,
+  },
+}),
     }
   );
 

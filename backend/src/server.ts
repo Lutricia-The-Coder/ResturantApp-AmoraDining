@@ -11,6 +11,7 @@ import foodRoutes from "./routes/foodRoutes.js";
 import customizationRoutes from "./routes/customizationRoutes.js";
 import cartRoutes from "./routes/cartRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
+import restaurantRoutes from './routes/restaurantRoutes.js';
 
 // Load environment variables
 dotenv.config();
@@ -45,6 +46,9 @@ app.use("/api/cart", cartRoutes);
 
 //order routes
 app.use("/api/orders", orderRoutes);
+
+// Restaurant routes
+app.use('/api/restaurants', restaurantRoutes);
 
 // Welcome route
 app.get("/", (req: Request, res: Response) => {

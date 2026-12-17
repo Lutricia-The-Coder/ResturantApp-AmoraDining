@@ -1,0 +1,518 @@
+
+import { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+
+import { useAppDispatch, useAppSelector } from '../store/hooks';
+import {
+  loadAdminCategories,
+  loadAdminFoodItems,
+  loadRestaurant,
+  addAdminFoodItem,
+  editAdminFoodItem,
+  removeAdminFoodItem,
+} from '../features/admin/adminSlice';
+
+import type { FoodItem } from '../features/menu/menuTypes';
+
+export default function AdminFoodScreen() {
+  const dispatch = useAppDispatch();
+
+  const {
+    foodItems,
+    foodCategories,
+    foodLoading,
+    foodError,
+    foodSaving,
+    restaurant,
+  } = useAppSelector((state) => state.admin);
+
+  const [selectedFoodId, setSelectedFoodId] = useState<string | null>(null);
+  const [categoryId, setCategoryId] = useState('');
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [ingredients, setIngredients] = useState('');
+  const [price, setPrice] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [isAvailable, setIsAvailable] = useState(true);
+
+  useEffect(() => {
+    dispatch(loadAdminCategories());
+    dispatch(loadAdminFoodItems());
+    dispatch(loadRestaurant());
+  }, [dispatch]);
+
+  const resetForm = () => {
+    setSelectedFoodId(null);
+    setCategoryId('');
+    setName('');
+    setDescription('');
+    setIngredients('');
+    setPrice('');
+    setImageUrl('');
+    setIsAvailable(true);
+  };
+
+  const handleEdit = (item: FoodItem) => {
+    setSelectedFoodId(item.id);
+    setCategoryId(item.category_id || '');
+    setName(item.name);
+    setDescription(item.description || '');
+    setIngredients(item.ingredients || '');
+    setPrice(String(item.price));
+    setImageUrl(item.image_url || '');
+    setIsAvailable(item.is_available);
+  };
+
+  const handleSave = async () => {
+    if (!categoryId || !name.trim() || !description.trim()) {
+      Alert.alert(
+        'Validation',
+        'Please select a category and enter the food name and description.'
+      );
+      return;
+    }
+
+    if (!price.trim() || !Number.isFinite(Number(price)) || Number(price) <= 0) {
+      Alert.alert('Validation', 'Enter a valid food price.');
+      return;
+    }
+
+    const foodData = {
+      category_id: categoryId,
+      name: name.trim(),
+      description: description.trim(),
+      ingredients: ingredients.trim(),
+      price: Number(price),
+     image_url: imageUrl.trim() || undefined,
+      is_available: isAvailable,
+    };
+
+    if (selectedFoodId) {
+      const result = await dispatch(
+        editAdminFoodItem({
+          foodItemId: selectedFoodId,
+          foodItemData: foodData,
+        })
+      );
+
+      if (editAdminFoodItem.fulfilled.match(result)) {
+        Alert.alert('Success', 'Food item updated successfully.');
+        resetForm();
+      }
+    } else {
+      if (!restaurant?.id) {
+        Alert.alert(
+          'Restaurant unavailable',
+          'Restaurant information could not be loaded. Please try again.'
+        );
+        return;
+      }
+
+      const result = await dispatch(
+        addAdminFoodItem({
+          restaurant_id: restaurant.id,
+          ...foodData,
+        })
+      );
+
+      if (addAdminFoodItem.fulfilled.match(result)) {
+        Alert.alert('Success', 'Food item created successfully.');
+        resetForm();
+      }
+    }
+  };
+
+
+const handleDelete = async (foodItemId: string) => {
+  const deleteItem = async () => {
+    const result = await dispatch(removeAdminFoodItem(foodItemId));
+
+    if (removeAdminFoodItem.fulfilled.match(result)) {
+      if (selectedFoodId === foodItemId) {
+        resetForm();
+      }
+
+      Alert.alert('Success', 'Food item deleted successfully.');
+    }
+  };
+
+  if (Platform.OS === 'web') {
+    if (window.confirm('Are you sure you want to delete this food item?')) {
+      await deleteItem();
+    }
+    return;
+  }
+
+  Alert.alert(
+    'Delete Food Item',
+    'Are you sure you want to delete this food item?',
+    [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => {
+          void deleteItem();
+        },
+      },
+    ]
+  );
+};
+
+
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+    >
+      <Text style={styles.heading}>Food Management</Text>
+      <Text style={styles.subtitle}>
+        Add, update and remove food items from your restaurant menu.
+      </Text>
+
+      <View style={styles.form}>
+        <Text style={styles.formHeading}>
+          {selectedFoodId ? 'Update Food Item' : 'Add New Food Item'}
+        </Text>
+
+        <Text style={styles.label}>Food Category</Text>
+
+        {foodCategories.map((category) => (
+          <TouchableOpacity
+            key={category.id}
+            style={[
+              styles.categoryOption,
+              categoryId === category.id && styles.selectedCategory,
+            ]}
+            onPress={() => setCategoryId(category.id)}
+          >
+            <Text
+              style={[
+                styles.categoryText,
+                categoryId === category.id && styles.selectedCategoryText,
+              ]}
+            >
+              {category.name}
+            </Text>
+          </TouchableOpacity>
+        ))}
+
+        <Text style={styles.label}>Food Name</Text>
+        <TextInput
+          style={styles.input}
+          value={name}
+          onChangeText={setName}
+          placeholder="Food name"
+        />
+
+        <Text style={styles.label}>Description</Text>
+        <TextInput
+          style={[styles.input, styles.multiline]}
+          value={description}
+          onChangeText={setDescription}
+          placeholder="Food description"
+          multiline
+        />
+
+        <Text style={styles.label}>Ingredients</Text>
+        <TextInput
+          style={[styles.input, styles.multiline]}
+          value={ingredients}
+          onChangeText={setIngredients}
+          placeholder="Food ingredients"
+          multiline
+        />
+
+        <Text style={styles.label}>Price (R)</Text>
+        <TextInput
+          style={styles.input}
+          value={price}
+          onChangeText={setPrice}
+          placeholder="e.g. 129.99"
+          keyboardType="decimal-pad"
+        />
+
+        <Text style={styles.label}>Image URL</Text>
+        <TextInput
+          style={styles.input}
+          value={imageUrl}
+          onChangeText={setImageUrl}
+          placeholder="Food image URL"
+          autoCapitalize="none"
+        />
+
+        {selectedFoodId && (
+          <TouchableOpacity
+            style={[
+              styles.availabilityButton,
+              isAvailable
+                ? styles.availableButton
+                : styles.unavailableButton,
+            ]}
+            onPress={() => setIsAvailable(!isAvailable)}
+          >
+            <Text style={styles.availabilityText}>
+              {isAvailable ? 'Available' : 'Unavailable'}
+            </Text>
+          </TouchableOpacity>
+        )}
+
+        {foodError && <Text style={styles.errorText}>{foodError}</Text>}
+
+        <TouchableOpacity
+          style={[styles.button, foodSaving && styles.disabledButton]}
+          onPress={handleSave}
+          disabled={foodSaving}
+        >
+          {foodSaving ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Text style={styles.buttonText}>
+              {selectedFoodId ? 'Update Food Item' : 'Add Food Item'}
+            </Text>
+          )}
+        </TouchableOpacity>
+
+        {selectedFoodId && (
+          <TouchableOpacity
+            style={styles.cancelButton}
+            onPress={resetForm}
+          >
+            <Text style={styles.cancelButtonText}>Cancel Editing</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+
+      <Text style={styles.listHeading}>Existing Food Items</Text>
+
+      {foodItems.length === 0 ? (
+        <Text style={styles.emptyText}>No food items found.</Text>
+      ) : (
+        foodItems.map((item) => (
+          <View key={item.id} style={styles.foodCard}>
+            <Text style={styles.foodName}>{item.name}</Text>
+            <Text style={styles.foodDescription}>
+              {item.description || 'No description available.'}
+            </Text>
+            <Text style={styles.foodPrice}>
+              R{Number(item.price).toFixed(2)}
+            </Text>
+            <Text style={styles.foodStatus}>
+              {item.is_available ? 'Available' : 'Unavailable'}
+            </Text>
+
+            <View style={styles.actions}>
+              <TouchableOpacity
+                style={styles.editButton}
+                onPress={() => handleEdit(item)}
+              >
+                <Text style={styles.actionText}>Edit</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.deleteButton}
+                onPress={() => handleDelete(item.id)}
+              >
+                <Text style={styles.actionText}>Delete</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        ))
+      )}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F7F8F6',
+  },
+  content: {
+    padding: 20,
+  },
+  centered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  heading: {
+    fontSize: 25,
+    fontWeight: 'bold',
+    color: '#153D30',
+    marginBottom: 8,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: '#666666',
+    marginBottom: 24,
+  },
+  form: {
+    backgroundColor: '#FFFFFF',
+    padding: 20,
+    borderRadius: 12,
+    marginBottom: 28,
+  },
+  formHeading: {
+    fontSize: 19,
+    fontWeight: 'bold',
+    color: '#153D30',
+    marginBottom: 12,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#333333',
+    marginBottom: 8,
+    marginTop: 14,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#DDDDDD',
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 15,
+    color: '#222222',
+  },
+  multiline: {
+    minHeight: 80,
+    textAlignVertical: 'top',
+  },
+  categoryOption: {
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#DDDDDD',
+    borderRadius: 8,
+    marginBottom: 8,
+  },
+  selectedCategory: {
+    backgroundColor: '#153D30',
+    borderColor: '#153D30',
+  },
+  categoryText: {
+    color: '#333333',
+  },
+  selectedCategoryText: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+  },
+  availabilityButton: {
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 16,
+  },
+  availableButton: {
+    backgroundColor: '#E2F1E8',
+  },
+  unavailableButton: {
+    backgroundColor: '#FCE8E8',
+  },
+  availabilityText: {
+    fontWeight: 'bold',
+    color: '#153D30',
+  },
+  button: {
+    backgroundColor: '#153D30',
+    padding: 15,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 24,
+  },
+  disabledButton: {
+    opacity: 0.6,
+  },
+  buttonText: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+  cancelButton: {
+    padding: 12,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  cancelButtonText: {
+    color: '#666666',
+    fontWeight: '600',
+  },
+  listHeading: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#153D30',
+    marginBottom: 14,
+  },
+  foodCard: {
+    backgroundColor: '#FFFFFF',
+    padding: 16,
+    borderRadius: 10,
+    marginBottom: 12,
+  },
+  foodName: {
+    fontSize: 17,
+    fontWeight: 'bold',
+    color: '#153D30',
+  },
+  foodDescription: {
+    fontSize: 14,
+    color: '#666666',
+    marginTop: 6,
+  },
+  foodPrice: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#333333',
+    marginTop: 8,
+  },
+  foodStatus: {
+    fontSize: 13,
+    color: '#666666',
+    marginTop: 5,
+  },
+  actions: {
+    flexDirection: 'row',
+    marginTop: 12,
+  },
+  editButton: {
+    backgroundColor: '#153D30',
+    padding: 10,
+    borderRadius: 6,
+    marginRight: 10,
+    minWidth: 75,
+    alignItems: 'center',
+  },
+  deleteButton: {
+    backgroundColor: '#B3261E',
+    padding: 10,
+    borderRadius: 6,
+    minWidth: 75,
+    alignItems: 'center',
+  },
+  actionText: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+  },
+  emptyText: {
+    color: '#666666',
+    marginBottom: 20,
+  },
+  loadingText: {
+    marginTop: 12,
+    color: '#666666',
+  },
+  errorText: {
+    color: '#C62828',
+    marginTop: 12,
+  },
+});

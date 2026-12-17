@@ -4,7 +4,7 @@ import {
   createOrder,
   getCustomerOrders,
   getCustomerOrderById,
-  verifyCustomerPayment,
+  verifyCustomerPayment, getAllOrders,
 } from "../services/orderService.js";
 
 export const checkout = async (
@@ -125,5 +125,25 @@ export const verifyPayment = async (
         : "Unable to verify payment.";
 
     res.status(400).json({ message });
+  }
+};
+// Retrieve all customer orders for the admin dashboard.
+export const getAllCustomerOrders = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  try {
+    const orders = await getAllOrders();
+
+    res.status(200).json({
+      success: true,
+      message: "All orders retrieved successfully.",
+      orders,
+    });
+  } catch {
+    res.status(500).json({
+      success: false,
+      message: "Unable to retrieve all orders.",
+    });
   }
 };

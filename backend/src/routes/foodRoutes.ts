@@ -9,6 +9,7 @@ import {
   addFoodItem,
   editFoodItem,
   removeFoodItem,
+    getAllAdminFoodItemsController,
 } from "../controllers/foodController.js";
 
 import {
@@ -21,6 +22,13 @@ const router = Router();
 // Public routes: customers can browse the menu without logging in.
 router.get("/categories", getCategories);
 router.get("/items", getAllFoodItems);
+// Admin-only route: retrieve all food items, including unavailable items.
+router.get(
+  "/admin/items",
+  authenticateUser,
+  authorizeAdmin,
+  getAllAdminFoodItemsController
+);
 router.get("/categories/:categoryId/items", getCategoryFoodItems);
 router.get("/items/:id", getFoodItem);
 
