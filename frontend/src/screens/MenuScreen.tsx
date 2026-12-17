@@ -11,12 +11,7 @@ import {
   View,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-
-import {
-  loadCategories,
-  loadFoodItems,
-  loadFoodItemsByCategory,
-} from '../features/menu/menuSlice';
+import {  loadCategories,loadFoodItems, loadFoodItemsByCategory,} from '../features/menu/menuSlice';
 import { logoutUser } from '../features/auth/authSlice';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import type { FoodItem } from '../features/menu/menuTypes';
@@ -49,7 +44,12 @@ export default function MenuScreen({ navigation }: Props) {
   };
 
   const renderFoodItem = ({ item }: { item: FoodItem }) => (
-    <View style={styles.foodCard}>
+    <Pressable
+  style={styles.foodCard}
+  onPress={() =>
+    navigation.navigate('FoodDetails', { foodItemId: item.id })
+  }
+>
       {item.image_url ? (
         <Image
           source={{ uri: item.image_url }}
@@ -72,7 +72,7 @@ export default function MenuScreen({ navigation }: Props) {
           R{Number(item.price).toFixed(2)}
         </Text>
       </View>
-    </View>
+    </Pressable>
   );
 
   return (
