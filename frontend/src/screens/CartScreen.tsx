@@ -17,8 +17,15 @@ import {
   emptyCart,
 } from '../features/cart/cartSlice';
 import type { CartItem } from '../features/cart/cartTypes';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../navigation/RootNavigator';
 
-export default function CartScreen() {
+type CartScreenProps = NativeStackScreenProps<
+  RootStackParamList,
+  'Cart'
+>;
+
+export default function CartScreen({ navigation }: CartScreenProps) {
   const dispatch = useAppDispatch();
 
   const { cart, isLoading, error } = useAppSelector(
@@ -146,6 +153,12 @@ export default function CartScreen() {
             >
               <Text style={styles.clearButtonText}>Clear Cart</Text>
             </Pressable>
+            <Pressable
+  style={styles.checkoutButton}
+  onPress={() => navigation.navigate('Checkout')}
+>
+  <Text style={styles.checkoutButtonText}>Proceed to Checkout</Text>
+</Pressable>
           </View>
         </>
       )}
@@ -274,4 +287,16 @@ const styles = StyleSheet.create({
     color: '#B33A3A',
     textAlign: 'center',
   },
+  checkoutButton: {
+  backgroundColor: '#40251F',
+  padding: 14,
+  borderRadius: 8,
+  alignItems: 'center',
+  marginTop: 10,
+},
+checkoutButtonText: {
+  color: '#FFFFFF',
+  fontWeight: 'bold',
+  fontSize: 16,
+},
 });

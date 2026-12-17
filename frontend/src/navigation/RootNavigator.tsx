@@ -11,12 +11,16 @@ import AuthNavigator from './AuthNavigator';
 import MenuScreen from '../screens/MenuScreen';
 import FoodDetailsScreen from '../screens/FoodDetailsScreen';
 import CartScreen from '../screens/CartScreen';
+import CheckoutScreen from '../screens/CheckoutScreen';
+import OrderHistoryScreen from '../screens/OrderHistoryScreen';
 
 export type RootStackParamList = {
   Menu: undefined;
   Auth: undefined;
   FoodDetails: { foodItemId: string };
   Cart: undefined;
+  Checkout: undefined;
+  OrderHistory: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -43,7 +47,14 @@ export default function RootNavigator() {
       <Stack.Screen name="FoodDetails" component={FoodDetailsScreen} />
 
       {isAuthenticated && (
-        <Stack.Screen name="Cart" component={CartScreen} />
+        <>
+          <Stack.Screen name="Cart" component={CartScreen} />
+          <Stack.Screen name="Checkout" component={CheckoutScreen} />
+          <Stack.Screen
+  name="OrderHistory"
+  component={OrderHistoryScreen}
+/>
+        </>
       )}
 
       {!isAuthenticated && (
