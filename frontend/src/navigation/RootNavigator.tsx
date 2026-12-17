@@ -13,6 +13,7 @@ import FoodDetailsScreen from '../screens/FoodDetailsScreen';
 import CartScreen from '../screens/CartScreen';
 import CheckoutScreen from '../screens/CheckoutScreen';
 import OrderHistoryScreen from '../screens/OrderHistoryScreen';
+import ProfileScreen from '../screens/ProfileScreen';
 
 export type RootStackParamList = {
   Menu: undefined;
@@ -21,6 +22,7 @@ export type RootStackParamList = {
   Cart: undefined;
   Checkout: undefined;
   OrderHistory: undefined;
+  Profile: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -53,6 +55,9 @@ export default function RootNavigator() {
           <Stack.Screen
   name="OrderHistory"
   component={OrderHistoryScreen}
+/><Stack.Screen
+  name="Profile"
+  component={ProfileScreen}
 />
         </>
       )}

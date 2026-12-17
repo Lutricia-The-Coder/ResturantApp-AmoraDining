@@ -105,7 +105,12 @@ export default function MenuScreen({ navigation }: Props) {
   >
     <Text style={styles.accountButtonText}>My Orders</Text>
   </Pressable>
-
+<Pressable
+  style={styles.accountButton}
+  onPress={() => navigation.navigate('Profile')}
+>
+  <Text style={styles.accountButtonText}>My Profile</Text>
+</Pressable>
   <Pressable
     style={styles.accountButton}
     onPress={() => dispatch(logoutUser())}

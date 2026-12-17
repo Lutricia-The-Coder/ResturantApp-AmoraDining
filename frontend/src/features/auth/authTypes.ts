@@ -36,4 +36,6 @@ export interface AuthState {
   isLoading: boolean;
   error: string | null;
   isInitializing: boolean;
+  profileLoading: boolean;
+profileError: string | null;
 }

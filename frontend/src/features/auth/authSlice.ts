@@ -9,6 +9,12 @@ import type {
 
 import { registerUser, loginUser } from './authService';
 import {
+  fetchProfile as fetchProfileService,
+  updateProfile as updateProfileService,
+} from './profileService';
+
+import type { UpdateProfileInput } from './profileService';
+import {
   saveSession,
   getSession,
   removeSession,
@@ -21,6 +27,8 @@ const initialState: AuthState = {
   isLoading: false,
   error: null,
   isInitializing: true,
+  profileLoading: false,
+  profileError: null,
 };
 
 export const register = createAsyncThunk(
@@ -76,7 +84,48 @@ export const logoutUser = createAsyncThunk(
     await removeSession();
   }
 );
+export const fetchProfile = createAsyncThunk(
+  'auth/fetchProfile',
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await fetchProfileService();
+      return response;
+    } catch (error: any) {
+      return rejectWithValue(
+        error.response?.data?.message || 'Failed to load profile.'
+      );
+    }
+  }
+);
+export const updateProfile = createAsyncThunk(
+  'auth/updateProfile',
+  async (
+    profileData: UpdateProfileInput,
+    { rejectWithValue, getState }
+  ) => {
+    try {
+      const response = await updateProfileService(profileData);
 
+      const state = getState() as { auth: AuthState };
+      const token = state.auth.token;
+
+      if (!token) {
+        return rejectWithValue('Your session has expired. Please log in again.');
+      }
+
+      await saveSession({
+        token,
+        user: response.user,
+      });
+
+      return response;
+    } catch (error: any) {
+      return rejectWithValue(
+        error.response?.data?.message || 'Failed to update profile.'
+      );
+    }
+  }
+);
 const authSlice = createSlice({
   name: 'auth',
   initialState,
@@ -86,7 +135,33 @@ const authSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
+    
     builder
+          .addCase(fetchProfile.pending, (state) => {
+        state.profileLoading = true;
+        state.profileError = null;
+      })
+      .addCase(fetchProfile.fulfilled, (state, action) => {
+        state.profileLoading = false;
+        state.user = action.payload.user;
+      })
+      .addCase(fetchProfile.rejected, (state, action) => {
+        state.profileLoading = false;
+        state.profileError = action.payload as string;
+      })
+
+      .addCase(updateProfile.pending, (state) => {
+        state.profileLoading = true;
+        state.profileError = null;
+      })
+      .addCase(updateProfile.fulfilled, (state, action) => {
+        state.profileLoading = false;
+        state.user = action.payload.user;
+      })
+      .addCase(updateProfile.rejected, (state, action) => {
+        state.profileLoading = false;
+        state.profileError = action.payload as string;
+      })
       .addCase(register.pending, (state) => {
         state.isLoading = true;
         state.error = null;
