@@ -58,6 +58,25 @@ app.get("/", (req: Request, res: Response) => {
   });
 });
 
+// Paystack production payment return.
+app.get("/api/payment/return", (req: Request, res: Response) => {
+  const reference =
+    typeof req.query.reference === "string"
+      ? req.query.reference
+      : typeof req.query.trxref === "string"
+        ? req.query.trxref
+        : null;
+
+  if (!reference) {
+    res.status(400).send("Payment reference is missing.");
+    return;
+  }
+
+  res.redirect(
+    302,
+    `amoradining://payment-return?reference=${encodeURIComponent(reference)}`
+  );
+});
 // Health check route
 app.get("/api/health", (req: Request, res: Response) => {
   res.status(200).json({
