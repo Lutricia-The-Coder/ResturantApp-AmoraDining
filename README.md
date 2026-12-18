@@ -136,13 +136,15 @@ DATABASE_URL=your_postgresql_connection_string
 JWT_SECRET=your_private_jwt_secret
 PAYSTACK_SECRET_KEY=your_paystack_test_secret_key
 PAYSTACK_CALLBACK_URL=https://amora-dining-api.onrender.com/api/orders/payment/callback
+PAYSTACK_APP_RETURN_URL=amoradining://payment-return
 ```
 
 Replace the example values with your actual credentials.
 
-Set `PAYSTACK_CALLBACK_URL` to the public backend callback endpoint. It redirects
-to the installed app using the `amoradining` scheme; build the APK with that
-scheme configured and deploy the backend callback route first.
+Set `PAYSTACK_CALLBACK_URL` to the public backend callback endpoint. For an
+installed app, keep `PAYSTACK_APP_RETURN_URL=amoradining://payment-return`.
+For Expo Go testing, set it to
+`exp://<expo-dev-server-host>:8081/--/payment-return`.
 
 **Important:** Never upload your `.env` file, database password, JWT secret, or Paystack secret key to GitHub.
 

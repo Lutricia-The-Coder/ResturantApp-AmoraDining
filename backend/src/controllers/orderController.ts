@@ -18,7 +18,26 @@ export const paystackCallback = (
     return;
   }
 
-  const appReturnUrl = new URL("amoradining://payment-return");
+  const returnUrl =
+    process.env.PAYSTACK_APP_RETURN_URL ??
+    "amoradining://payment-return";
+  let appReturnUrl: URL;
+
+  try {
+    appReturnUrl = new URL(returnUrl);
+  } catch {
+    res.status(500).send("Payment app return URL is invalid.");
+    return;
+  }
+
+  if (
+    appReturnUrl.protocol !== "amoradining:" &&
+    appReturnUrl.protocol !== "exp:"
+  ) {
+    res.status(500).send("Payment app return URL must use an app scheme.");
+    return;
+  }
+
   appReturnUrl.searchParams.set("reference", reference);
   res.redirect(302, appReturnUrl.toString());
 };
