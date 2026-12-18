@@ -316,6 +316,11 @@ const handleAddToCart = async () => {
           <Text style={styles.errorText}>{customizationError}</Text>
         ) : (
           <>
+            {options.length === 0 && optionalIngredients.length === 0 && (
+              <Text style={styles.customizationEmptyText}>
+                No customization options are configured for this item yet.
+              </Text>
+            )}
             {renderOptionGroup('Sides', 'side')}
             {renderOptionGroup('Drinks', 'drink')}
             {renderOptionGroup('Extras', 'extra')}
@@ -472,6 +477,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#666666',
     lineHeight: 24,
+  },
+  customizationEmptyText: {
+    fontSize: 14,
+    color: '#777777',
+    marginBottom: 12,
   },
   selectionRow: {
     flexDirection: 'row',

@@ -24,8 +24,20 @@ import {
   removeAdminFoodItem,
   addAdminFoodCategory,
 } from '../features/admin/adminSlice';
+import {
+  createAdminFoodCustomization,
+  createAdminOptionalIngredient,
+} from '../features/admin/foodAdminService';
+import {
+  fetchFoodCustomizations,
+  fetchOptionalIngredients,
+} from '../features/menu/menuService';
 
-import type { FoodItem } from '../features/menu/menuTypes';
+import type {
+  FoodCustomizationOption,
+  FoodItem,
+  OptionalIngredient,
+} from '../features/menu/menuTypes';
 import ScreenHeader from '../components/ScreenHeader';
 
 export default function AdminFoodScreen() {
@@ -54,12 +66,77 @@ export default function AdminFoodScreen() {
   const [imageUrl, setImageUrl] = useState('');
   const [imagePreviewError, setImagePreviewError] = useState(false);
   const [isAvailable, setIsAvailable] = useState(true);
+  const [customizationFoodId, setCustomizationFoodId] = useState<
+    string | null
+  >(null);
+  const [customizationOptions, setCustomizationOptions] = useState<
+    FoodCustomizationOption[]
+  >([]);
+  const [optionalIngredients, setOptionalIngredients] = useState<
+    OptionalIngredient[]
+  >([]);
+  const [customizationLoading, setCustomizationLoading] = useState(false);
+  const [customizationSaving, setCustomizationSaving] = useState(false);
+  const [customizationError, setCustomizationError] = useState<string | null>(
+    null
+  );
+  const [optionName, setOptionName] = useState('');
+  const [optionDescription, setOptionDescription] = useState('');
+  const [optionType, setOptionType] = useState<
+    FoodCustomizationOption['option_type']
+  >('side');
+  const [optionPrice, setOptionPrice] = useState('0');
+  const [optionalIngredientName, setOptionalIngredientName] = useState('');
 
   useEffect(() => {
     dispatch(loadAdminCategories());
     dispatch(loadAdminFoodItems());
     dispatch(loadRestaurant());
   }, [dispatch]);
+
+  useEffect(() => {
+    if (!customizationFoodId) {
+      setCustomizationOptions([]);
+      setOptionalIngredients([]);
+      setCustomizationLoading(false);
+      return;
+    }
+
+    let isCurrentRequest = true;
+    setCustomizationLoading(true);
+    setCustomizationError(null);
+    setCustomizationOptions([]);
+    setOptionalIngredients([]);
+
+    Promise.all([
+      fetchFoodCustomizations(customizationFoodId),
+      fetchOptionalIngredients(customizationFoodId),
+    ])
+      .then(([options, ingredients]) => {
+        if (isCurrentRequest) {
+          setCustomizationOptions(options);
+          setOptionalIngredients(ingredients);
+        }
+      })
+      .catch((error: unknown) => {
+        if (isCurrentRequest) {
+          setCustomizationError(
+            error instanceof Error
+              ? error.message
+              : 'Unable to load customizations for this food item.'
+          );
+        }
+      })
+      .finally(() => {
+        if (isCurrentRequest) {
+          setCustomizationLoading(false);
+        }
+      });
+
+    return () => {
+      isCurrentRequest = false;
+    };
+  }, [customizationFoodId]);
 
   const resetForm = () => {
     setSelectedFoodId(null);
@@ -240,6 +317,9 @@ export default function AdminFoodScreen() {
       if (selectedFoodId === foodItemId) {
         resetForm();
       }
+      if (customizationFoodId === foodItemId) {
+        setCustomizationFoodId(null);
+      }
 
       Alert.alert('Success', 'Food item deleted successfully.');
     }
@@ -266,6 +346,93 @@ export default function AdminFoodScreen() {
     ]
   );
 };
+
+  const handleAddCustomization = async () => {
+    if (!customizationFoodId) return;
+
+    const parsedPrice = Number(optionPrice);
+    if (
+      !optionName.trim() ||
+      !optionPrice.trim() ||
+      !Number.isFinite(parsedPrice) ||
+      parsedPrice < 0
+    ) {
+      Alert.alert(
+        'Validation',
+        'Enter an option name and a valid non-negative additional price.'
+      );
+      return;
+    }
+
+    setCustomizationSaving(true);
+    setCustomizationError(null);
+    try {
+      const option = await createAdminFoodCustomization({
+        food_item_id: customizationFoodId,
+        name: optionName.trim(),
+        description: optionDescription.trim() || undefined,
+        option_type: optionType,
+        additional_price: parsedPrice,
+      });
+      setCustomizationOptions((currentOptions) => [...currentOptions, option]);
+      setOptionName('');
+      setOptionDescription('');
+      setOptionPrice('0');
+      Alert.alert('Success', 'Customization option added successfully.');
+    } catch (error) {
+      setCustomizationError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to add customization option.'
+      );
+    } finally {
+      setCustomizationSaving(false);
+    }
+  };
+
+  const handleAddOptionalIngredient = async () => {
+    if (!customizationFoodId) return;
+
+    if (!optionalIngredientName.trim()) {
+      Alert.alert('Validation', 'Enter an optional ingredient name.');
+      return;
+    }
+
+    setCustomizationSaving(true);
+    setCustomizationError(null);
+    try {
+      const ingredient = await createAdminOptionalIngredient({
+        food_item_id: customizationFoodId,
+        name: optionalIngredientName.trim(),
+      });
+      setOptionalIngredients((currentIngredients) => [
+        ...currentIngredients,
+        ingredient,
+      ]);
+      setOptionalIngredientName('');
+      Alert.alert('Success', 'Optional ingredient added successfully.');
+    } catch (error) {
+      setCustomizationError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to add optional ingredient.'
+      );
+    } finally {
+      setCustomizationSaving(false);
+    }
+  };
+
+  const toggleCustomizationManager = (foodItemId: string) => {
+    setCustomizationFoodId((currentFoodId) =>
+      currentFoodId === foodItemId ? null : foodItemId
+    );
+    setCustomizationError(null);
+    setOptionName('');
+    setOptionDescription('');
+    setOptionType('side');
+    setOptionPrice('0');
+    setOptionalIngredientName('');
+  };
 
 
   return (
@@ -490,43 +657,211 @@ export default function AdminFoodScreen() {
         <Text style={styles.emptyText}>No food items found.</Text>
       ) : (
         foodItems.map((item) => (
-          <View key={item.id} style={styles.foodCard}>
-            {item.image_url ? (
-              <Image
-                source={{ uri: item.image_url }}
-                style={styles.foodCardImage}
-                resizeMode="cover"
-              />
-            ) : null}
-            <Text style={styles.foodName}>{item.name}</Text>
-            <Text style={styles.foodStatus}>
-              Category: {foodCategories.find((category) => category.id === item.category_id)?.name || 'Uncategorized'}
-            </Text>
-            <Text style={styles.foodDescription}>
-              {item.description || 'No description available.'}
-            </Text>
-            <Text style={styles.foodPrice}>
-              R{Number(item.price).toFixed(2)}
-            </Text>
-            <Text style={styles.foodStatus}>
-              {item.is_available ? 'Available' : 'Unavailable'}
-            </Text>
+          <View key={item.id}>
+            <View style={styles.foodCard}>
+              {item.image_url ? (
+                <Image
+                  source={{ uri: item.image_url }}
+                  style={styles.foodCardImage}
+                  resizeMode="cover"
+                />
+              ) : null}
+              <Text style={styles.foodName}>{item.name}</Text>
+              <Text style={styles.foodStatus}>
+                Category: {foodCategories.find((category) => category.id === item.category_id)?.name || 'Uncategorized'}
+              </Text>
+              <Text style={styles.foodDescription}>
+                {item.description || 'No description available.'}
+              </Text>
+              <Text style={styles.foodPrice}>
+                R{Number(item.price).toFixed(2)}
+              </Text>
+              <Text style={styles.foodStatus}>
+                {item.is_available ? 'Available' : 'Unavailable'}
+              </Text>
 
-            <View style={styles.actions}>
-              <TouchableOpacity
-                style={styles.editButton}
-                onPress={() => handleEdit(item)}
-              >
-                <Text style={styles.actionText}>Edit</Text>
-              </TouchableOpacity>
+              <View style={styles.actions}>
+                <TouchableOpacity
+                  style={styles.editButton}
+                  onPress={() => handleEdit(item)}
+                >
+                  <Text style={styles.actionText}>Edit</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.deleteButton}
+                  onPress={() => handleDelete(item.id)}
+                >
+                  <Text style={styles.actionText}>Delete</Text>
+                </TouchableOpacity>
+              </View>
 
               <TouchableOpacity
-                style={styles.deleteButton}
-                onPress={() => handleDelete(item.id)}
+                style={[
+                  styles.manageCustomizationButton,
+                  customizationSaving && styles.disabledButton,
+                ]}
+                onPress={() => toggleCustomizationManager(item.id)}
+                disabled={customizationSaving}
+                accessibilityRole="button"
+                accessibilityState={{
+                  expanded: customizationFoodId === item.id,
+                  disabled: customizationSaving,
+                }}
               >
-                <Text style={styles.actionText}>Delete</Text>
+                <Text style={styles.manageCustomizationText}>
+                  {customizationFoodId === item.id
+                    ? 'Close Customizations'
+                    : 'Manage Customizations'}
+                </Text>
               </TouchableOpacity>
             </View>
+
+            {customizationFoodId === item.id && (
+              <View style={styles.customizationPanel}>
+                <View style={styles.customizationPanelHeader}>
+                  <View style={styles.customizationPanelTitle}>
+                    <Text style={styles.formHeading}>Customize {item.name}</Text>
+                    <Text style={styles.foodStatus}>
+                      Changes are saved for this food item only.
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => setCustomizationFoodId(null)}
+                    disabled={customizationSaving}
+                    accessibilityRole="button"
+                    accessibilityLabel="Close customization manager"
+                  >
+                    <Feather name="x" size={22} color="#666666" />
+                  </TouchableOpacity>
+                </View>
+
+                {customizationLoading ? (
+                  <ActivityIndicator color="#C54812" />
+                ) : (
+                  <>
+                    <Text style={styles.label}>Customer choices</Text>
+                    {customizationOptions.length === 0 ? (
+                      <Text style={styles.emptyText}>
+                        No choices have been added for this item yet.
+                      </Text>
+                    ) : (
+                      customizationOptions.map((option) => (
+                        <Text key={option.id} style={styles.customizationListItem}>
+                          {option.name} ({option.option_type}) - R
+                          {Number(option.additional_price).toFixed(2)}
+                        </Text>
+                      ))
+                    )}
+
+                    <Text style={styles.label}>Removable ingredients</Text>
+                    {optionalIngredients.length === 0 ? (
+                      <Text style={styles.emptyText}>
+                        No removable ingredients have been added.
+                      </Text>
+                    ) : (
+                      optionalIngredients.map((ingredient) => (
+                        <Text
+                          key={ingredient.id}
+                          style={styles.customizationListItem}
+                        >
+                          {ingredient.name}
+                        </Text>
+                      ))
+                    )}
+                  </>
+                )}
+
+                {customizationError && (
+                  <Text style={styles.errorText}>{customizationError}</Text>
+                )}
+
+                <Text style={styles.label}>Add a customer choice</Text>
+                <TextInput
+                  style={styles.input}
+                  value={optionName}
+                  onChangeText={setOptionName}
+                  placeholder="Choice name (e.g. Extra cheese)"
+                />
+                <TextInput
+                  style={[styles.input, styles.customizationInput]}
+                  value={optionDescription}
+                  onChangeText={setOptionDescription}
+                  placeholder="Description (optional)"
+                />
+                <Text style={styles.label}>Choice type</Text>
+                <View style={styles.optionTypeRow}>
+                  {(['side', 'drink', 'extra'] as const).map((type) => (
+                    <TouchableOpacity
+                      key={type}
+                      style={[
+                        styles.optionTypeButton,
+                        optionType === type && styles.optionTypeButtonSelected,
+                      ]}
+                      onPress={() => setOptionType(type)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: optionType === type }}
+                    >
+                      <Text
+                        style={[
+                          styles.optionTypeText,
+                          optionType === type && styles.optionTypeTextSelected,
+                        ]}
+                      >
+                        {type.charAt(0).toUpperCase() + type.slice(1)}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                <TextInput
+                  style={[styles.input, styles.customizationInput]}
+                  value={optionPrice}
+                  onChangeText={setOptionPrice}
+                  placeholder="Additional price (R)"
+                  keyboardType="decimal-pad"
+                />
+                <TouchableOpacity
+                  style={[
+                    styles.button,
+                    styles.customizationActionButton,
+                    (customizationSaving || customizationLoading) &&
+                      styles.disabledButton,
+                  ]}
+                  onPress={handleAddCustomization}
+                  disabled={customizationSaving || customizationLoading}
+                >
+                  {customizationSaving ? (
+                    <ActivityIndicator color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.buttonText}>Add Customer Choice</Text>
+                  )}
+                </TouchableOpacity>
+
+                <Text style={styles.label}>Add a removable ingredient</Text>
+                <TextInput
+                  style={styles.input}
+                  value={optionalIngredientName}
+                  onChangeText={setOptionalIngredientName}
+                  placeholder="Ingredient name"
+                />
+                <TouchableOpacity
+                  style={[
+                    styles.button,
+                    styles.customizationActionButton,
+                    (customizationSaving || customizationLoading) &&
+                      styles.disabledButton,
+                  ]}
+                  onPress={handleAddOptionalIngredient}
+                  disabled={customizationSaving || customizationLoading}
+                >
+                  {customizationSaving ? (
+                    <ActivityIndicator color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.buttonText}>Add Removable Ingredient</Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+            )}
           </View>
         ))
       )}
@@ -707,6 +1042,69 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 10,
     marginBottom: 12,
+  },
+  manageCustomizationButton: {
+    backgroundColor: '#F3E9E1',
+    padding: 11,
+    borderRadius: 6,
+    alignItems: 'center',
+    marginTop: 12,
+  },
+  manageCustomizationText: {
+    color: '#813A1D',
+    fontWeight: 'bold',
+  },
+  customizationPanel: {
+    backgroundColor: '#FFFFFF',
+    padding: 18,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#E8DED5',
+    marginBottom: 14,
+  },
+  customizationPanelHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  customizationPanelTitle: {
+    flex: 1,
+    marginRight: 12,
+  },
+  customizationListItem: {
+    color: '#555555',
+    fontSize: 14,
+    marginBottom: 6,
+  },
+  customizationInput: {
+    marginTop: 10,
+  },
+  optionTypeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  optionTypeButton: {
+    borderWidth: 1,
+    borderColor: '#DDDDDD',
+    borderRadius: 20,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    marginRight: 8,
+    marginBottom: 6,
+  },
+  optionTypeButtonSelected: {
+    borderColor: '#251A16',
+    backgroundColor: '#251A16',
+  },
+  optionTypeText: {
+    color: '#444444',
+    fontWeight: '600',
+  },
+  optionTypeTextSelected: {
+    color: '#FFFFFF',
+  },
+  customizationActionButton: {
+    marginTop: 12,
   },
   foodCardImage: {
     width: '100%',

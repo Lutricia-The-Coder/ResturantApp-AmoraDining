@@ -2,7 +2,9 @@ import api from '../../services/api';
 
 import type {
   FoodCategory,
+  FoodCustomizationOption,
   FoodItem,
+  OptionalIngredient,
 } from '../menu/menuTypes';
 
 // Retrieve all food categories.
@@ -62,4 +64,29 @@ export const deleteAdminFoodItem = async (
   foodItemId: string
 ): Promise<void> => {
   await api.delete(`/food/items/${foodItemId}`);
+};
+
+export const createAdminFoodCustomization = async (optionData: {
+  food_item_id: string;
+  name: string;
+  description?: string;
+  option_type: FoodCustomizationOption['option_type'];
+  additional_price: number;
+}): Promise<FoodCustomizationOption> => {
+  const response = await api.post<{ option: FoodCustomizationOption }>(
+    '/customizations/options',
+    optionData
+  );
+  return response.data.option;
+};
+
+export const createAdminOptionalIngredient = async (ingredientData: {
+  food_item_id: string;
+  name: string;
+}): Promise<OptionalIngredient> => {
+  const response = await api.post<{ ingredient: OptionalIngredient }>(
+    '/customizations/ingredients',
+    ingredientData
+  );
+  return response.data.ingredient;
 };
