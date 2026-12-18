@@ -7,6 +7,22 @@ import {
   verifyCustomerPayment, getAllOrders,
 } from "../services/orderService.js";
 
+export const paystackCallback = (
+  req: Request,
+  res: Response
+): void => {
+  const reference = req.query.reference ?? req.query.trxref;
+
+  if (typeof reference !== "string" || !reference.trim()) {
+    res.status(400).send("Payment reference is missing.");
+    return;
+  }
+
+  const appReturnUrl = new URL("amoradining://payment-return");
+  appReturnUrl.searchParams.set("reference", reference);
+  res.redirect(302, appReturnUrl.toString());
+};
+
 export const checkout = async (
   req: Request,
   res: Response

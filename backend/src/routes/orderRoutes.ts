@@ -6,12 +6,16 @@ import {
   getMyOrderById,
   verifyPayment,
   getAllCustomerOrders,
+  paystackCallback,
 } from "../controllers/orderController.js";
 import {
   authenticateUser,
   authorizeAdmin,
 } from "../middleware/authMiddleware.js";
 const router = Router();
+
+// Paystack returns here before the browser opens the installed app.
+router.get("/payment/callback", paystackCallback);
 
 // All order routes require authentication.
 router.use(authenticateUser);

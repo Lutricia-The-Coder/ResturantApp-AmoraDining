@@ -135,14 +135,14 @@ PORT=5000
 DATABASE_URL=your_postgresql_connection_string
 JWT_SECRET=your_private_jwt_secret
 PAYSTACK_SECRET_KEY=your_paystack_test_secret_key
-PAYSTACK_CALLBACK_URL=http://localhost:8082/
+PAYSTACK_CALLBACK_URL=https://amora-dining-api.onrender.com/api/orders/payment/callback
 ```
 
 Replace the example values with your actual credentials.
 
-For production, set `PAYSTACK_CALLBACK_URL` to the public frontend URL, not
-the backend API URL. The frontend reads the payment reference and opens the
-orders screen after verification.
+Set `PAYSTACK_CALLBACK_URL` to the public backend callback endpoint. It redirects
+to the installed app using the `amoradining` scheme; build the APK with that
+scheme configured and deploy the backend callback route first.
 
 **Important:** Never upload your `.env` file, database password, JWT secret, or Paystack secret key to GitHub.
 
