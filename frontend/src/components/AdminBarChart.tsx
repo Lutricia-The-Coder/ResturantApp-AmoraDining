@@ -11,9 +11,15 @@ interface AdminBarChartProps {
   data: ChartData[];
 }
 
+interface AdminBarChartProps {
+  title: string;
+  data: ChartData[];
+  formatValue?: (value: number) => string;
+}
 export default function AdminBarChart({
   title,
   data,
+  formatValue = (value) => String(value),
 }: AdminBarChartProps) {
   const maxValue = Math.max(...data.map((item) => item.value), 1);
 
@@ -37,7 +43,7 @@ export default function AdminBarChart({
               />
             </View>
 
-            <Text style={styles.value}>{item.value}</Text>
+        <Text style={styles.value}>{formatValue(item.value)}</Text>
           </View>
         );
       })}

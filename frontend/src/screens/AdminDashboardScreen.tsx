@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -15,6 +16,7 @@ import { TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/RootNavigator';
+import AdminBarChart from '../components/AdminBarChart';
 
 export default function AdminDashboardScreen() {
   const dispatch = useAppDispatch();
@@ -32,6 +34,70 @@ const navigation =
     .filter((order) => order.payment_status === 'paid')
     .reduce((total, order) => total + Number(order.total_amount), 0);
 
+    const orderStatusData = [
+  {
+    label: 'Pending',
+    value: orders.filter((order) => order.order_status === 'pending').length,
+  },
+  {
+    label: 'Confirmed',
+    value: orders.filter((order) => order.order_status === 'confirmed').length,
+  },
+  {
+    label: 'Preparing',
+    value: orders.filter((order) => order.order_status === 'preparing').length,
+  },
+  {
+    label: 'Out for delivery',
+    value: orders.filter((order) => order.order_status === 'out_for_delivery').length,
+  },
+  {
+    label: 'Delivered',
+    value: orders.filter((order) => order.order_status === 'delivered').length,
+  },
+  {
+    label: 'Cancelled',
+    value: orders.filter((order) => order.order_status === 'cancelled').length,
+  },
+];
+const getDateKey = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+
+  return `${year}-${month}-${day}`;
+};
+
+// Calculate paid revenue for the last seven days.
+const revenueData = Array.from({ length: 7 }, (_, index) => {
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() - (6 - index));
+
+  const dateKey = getDateKey(date);
+
+  const dailyRevenue = orders
+    .filter((order) => {
+      const orderDate = new Date(order.created_at);
+
+      return (
+        order.payment_status === 'paid' &&
+        getDateKey(orderDate) === dateKey
+      );
+    })
+    .reduce(
+      (total, order) => total + Number(order.total_amount),
+      0
+    );
+
+  return {
+    label: date.toLocaleDateString('en-ZA', {
+      day: '2-digit',
+      month: 'short',
+    }),
+    value: Math.round(dailyRevenue * 100) / 100,
+  };
+});
   const renderOrder = ({ item }: { item: AdminOrder }) => (
     <View style={styles.orderCard}>
       <Text style={styles.customerName}>
@@ -65,7 +131,7 @@ const navigation =
   );
 
   return (
-    <View style={styles.container}>
+  <ScrollView style={styles.container}>
       <Text style={styles.heading}>Admin Dashboard</Text>
       <Text style={styles.subtitle}>Amora Dining Management</Text>
 <TouchableOpacity
@@ -95,7 +161,15 @@ const navigation =
           R{totalRevenue.toFixed(2)}
         </Text>
       </View>
-
+<AdminBarChart
+  title="Orders by Status"
+  data={orderStatusData}
+/>
+<AdminBarChart
+  title="Revenue Over the Last 7 Days"
+  data={revenueData}
+  formatValue={(value) => `R${value.toFixed(0)}`}
+/>
       <Text style={styles.sectionHeading}>Customer Orders</Text>
 
       {isLoading ? (
@@ -112,7 +186,7 @@ const navigation =
           contentContainerStyle={styles.orderList}
         />
       )}
-    </View>
+   </ScrollView>
   );
 }
 
