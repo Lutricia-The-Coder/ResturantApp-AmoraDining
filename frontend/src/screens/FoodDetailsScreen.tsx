@@ -10,6 +10,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import {
@@ -363,8 +364,10 @@ const handleAddToCart = async () => {
             style={styles.quantityButton}
             onPress={() => setQuantity((current) => Math.max(1, current - 1))}
             disabled={quantity <= 1}
+            accessibilityRole="button"
+            accessibilityLabel="Decrease quantity"
           >
-            <Text style={styles.quantityButtonText}>-</Text>
+            <Feather name="minus" size={18} color="#FFFFFF" />
           </Pressable>
 
           <Text style={styles.quantityText}>{quantity}</Text>
@@ -372,8 +375,10 @@ const handleAddToCart = async () => {
           <Pressable
             style={styles.quantityButton}
             onPress={() => setQuantity((current) => current + 1)}
+            accessibilityRole="button"
+            accessibilityLabel="Increase quantity"
           >
-            <Text style={styles.quantityButtonText}>+</Text>
+            <Feather name="plus" size={18} color="#FFFFFF" />
           </Pressable>
         </View>
 
@@ -518,11 +523,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#C54812',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  quantityButtonText: {
-    color: '#FFFFFF',
-    fontSize: 22,
-    fontWeight: 'bold',
   },
   quantityText: {
     fontSize: 18,

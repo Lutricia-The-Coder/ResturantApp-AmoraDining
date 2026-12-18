@@ -13,6 +13,8 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Feather } from '@expo/vector-icons';
+import { ShoppingCart, Utensils, UserRound } from 'lucide-react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import ScreenHeader from '../components/ScreenHeader';
 import {
@@ -142,7 +144,10 @@ export default function MenuScreen({ navigation }: Props) {
           <Text style={styles.ageText}>
             {item.is_available ? 'Available' : 'Unavailable'}
           </Text>
-          <Text style={styles.viewItemText}>View item {'>'}</Text>
+          <View style={styles.viewItemAction}>
+            <Text style={styles.viewItemText}>View item</Text>
+            <Feather name="chevron-right" size={16} color="#C64B32" />
+          </View>
         </View>
       </View>
 
@@ -304,28 +309,28 @@ export default function MenuScreen({ navigation }: Props) {
 
       <View style={styles.bottomNav}>
         <Pressable style={styles.navItem} onPress={() => undefined}>
-          <Text style={styles.navIconActive}>○</Text>
+          <Utensils size={22} color="#C64B32" strokeWidth={2} />
           <Text style={styles.navLabelActive}>Menu</Text>
         </Pressable>
         <Pressable
           style={styles.navItem}
           onPress={() => isAuthenticated ? navigation.navigate('Cart') : navigation.navigate('Auth')}
         >
-          <Text style={styles.navIcon}>□</Text>
+          <ShoppingCart size={22} color="#696969" strokeWidth={2} />
           <Text style={styles.navLabel}>Cart</Text>
         </Pressable>
         <Pressable
           style={styles.navItem}
           onPress={() => isAuthenticated ? navigation.navigate('OrderHistory') : navigation.navigate('Auth')}
         >
-          <Text style={styles.navIcon}>▧</Text>
+          <Feather name="file-text" size={22} color="#696969" />
           <Text style={styles.navLabel}>Orders</Text>
         </Pressable>
         <Pressable
           style={styles.navItem}
           onPress={() => isAuthenticated ? navigation.navigate('Profile') : navigation.navigate('Auth')}
         >
-          <Text style={styles.navIcon}>○</Text>
+          <UserRound size={22} color="#696969" strokeWidth={2} />
           <Text style={styles.navLabel}>Profile</Text>
         </Pressable>
       </View>
@@ -511,6 +516,10 @@ const styles = StyleSheet.create({
     color: '#C64B32',
     fontWeight: '700',
   },
+  viewItemAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   errorText: {
     color: '#B00020',
     textAlign: 'center',
@@ -542,16 +551,6 @@ const styles = StyleSheet.create({
   navItem: {
     flex: 1,
     alignItems: 'center',
-  },
-  navIcon: {
-    color: '#696969',
-    fontSize: 24,
-    lineHeight: 26,
-  },
-  navIconActive: {
-    color: '#C64B32',
-    fontSize: 24,
-    lineHeight: 26,
   },
   navLabel: {
     color: '#696969',

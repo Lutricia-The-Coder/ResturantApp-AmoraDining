@@ -8,6 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import ScreenHeader from '../components/ScreenHeader';
@@ -149,7 +150,7 @@ export default function OrderHistoryScreen({ navigation }: Props) {
             error ? undefined : (
               <View style={styles.emptyContainer}>
                 <View style={styles.emptyIcon}>
-                  <Text style={styles.emptyIconText}>▤</Text>
+                  <Feather name="file-text" size={26} color="#7C7068" />
                 </View>
                 <Text style={styles.emptyTitle}>No orders yet</Text>
                 <Text style={styles.emptyText}>
@@ -296,10 +297,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 24,
-  },
-  emptyIconText: {
-    color: '#7C7068',
-    fontSize: 26,
   },
   emptyTitle: {
     fontSize: 23,

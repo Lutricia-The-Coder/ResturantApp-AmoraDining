@@ -10,6 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import ScreenHeader from '../components/ScreenHeader';
@@ -172,7 +173,7 @@ const ProfileScreen = ({ navigation }: Props) => {
               style={styles.quickLink}
               onPress={() => navigation.navigate('OrderHistory')}
             >
-              <Text style={styles.quickLinkIcon}>▤</Text>
+              <Feather name="file-text" size={16} color="#B64B22" />
               <Text style={styles.quickLinkText}>My orders</Text>
             </Pressable>
             {isAdmin ? (
@@ -180,7 +181,7 @@ const ProfileScreen = ({ navigation }: Props) => {
                 style={styles.quickLink}
                 onPress={() => navigation.navigate('AdminDashboard')}
               >
-                <Text style={styles.quickLinkIcon}>◇</Text>
+                <Feather name="grid" size={16} color="#B64B22" />
                 <Text style={styles.quickLinkText}>Admin dashboard</Text>
               </Pressable>
             ) : (
@@ -188,7 +189,7 @@ const ProfileScreen = ({ navigation }: Props) => {
                 style={styles.quickLink}
                 onPress={() => navigation.navigate('Cart')}
               >
-                <Text style={styles.quickLinkIcon}>◇</Text>
+                <Feather name="shopping-cart" size={16} color="#B64B22" />
                 <Text style={styles.quickLinkText}>My cart</Text>
               </Pressable>
             )}
@@ -283,7 +284,10 @@ const ProfileScreen = ({ navigation }: Props) => {
           </Pressable>
 
           <Pressable style={styles.signOutButton} onPress={handleSignOut}>
-            <Text style={styles.signOutText}>↪  Sign out</Text>
+            <View style={styles.signOutContent}>
+              <Feather name="log-out" size={16} color="#756A63" />
+              <Text style={styles.signOutText}>Sign out</Text>
+            </View>
           </Pressable>
         </View>
       </ScrollView>
@@ -381,11 +385,6 @@ const styles = StyleSheet.create({
     borderColor: '#E8E1DB',
     borderRadius: 14,
     paddingHorizontal: 10,
-    marginRight: 8,
-  },
-  quickLinkIcon: {
-    color: '#B64B22',
-    fontSize: 16,
     marginRight: 8,
   },
   quickLinkText: {
@@ -499,9 +498,14 @@ const styles = StyleSheet.create({
     marginTop: 12,
     backgroundColor: '#FFFFFF',
   },
+  signOutContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   signOutText: {
     color: '#756A63',
     fontSize: 12,
+    marginLeft: 8,
   },
   errorText: {
     color: '#C62828',

@@ -12,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
@@ -340,9 +341,11 @@ export default function AdminFoodScreen() {
                   ? 'Select a food category'
                   : 'No categories available')}
             </Text>
-            <Text style={styles.categoryPickerChevron}>
-              {isCategoryDropdownOpen ? '^' : 'v'}
-            </Text>
+            <Feather
+              name={isCategoryDropdownOpen ? 'chevron-up' : 'chevron-down'}
+              size={18}
+              color="#666666"
+            />
           </TouchableOpacity>
           {isCategoryDropdownOpen && (
             <ScrollView
@@ -628,11 +631,6 @@ const styles = StyleSheet.create({
   },
   categoryPlaceholder: {
     color: '#777777',
-  },
-  categoryPickerChevron: {
-    color: '#666666',
-    fontSize: 14,
-    marginLeft: 12,
   },
   categoryPickerOptions: {
     maxHeight: 200,

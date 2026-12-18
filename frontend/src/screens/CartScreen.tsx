@@ -12,6 +12,8 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { ShoppingCart, Utensils, UserRound } from 'lucide-react-native';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
   loadCart,
@@ -222,8 +224,10 @@ const [customizationLabels, setCustomizationLabels] = useState<
           <Pressable
             style={styles.quantityButton}
             onPress={() => handleQuantityChange(item, -1)}
+            accessibilityRole="button"
+            accessibilityLabel={`Decrease ${item.food_name} quantity`}
           >
-            <Text style={styles.quantityButtonText}>−</Text>
+            <Feather name="minus" size={16} color="#251A16" />
           </Pressable>
 
           <Text style={styles.quantity}>{item.quantity}</Text>
@@ -231,8 +235,10 @@ const [customizationLabels, setCustomizationLabels] = useState<
           <Pressable
             style={styles.quantityButton}
             onPress={() => handleQuantityChange(item, 1)}
+            accessibilityRole="button"
+            accessibilityLabel={`Increase ${item.food_name} quantity`}
           >
-            <Text style={styles.quantityButtonText}>+</Text>
+            <Feather name="plus" size={16} color="#251A16" />
           </Pressable>
         </View>
 
@@ -294,7 +300,7 @@ const [customizationLabels, setCustomizationLabels] = useState<
 
         <View style={styles.emptyState}>
           <View style={styles.emptyBagIcon}>
-            <Text style={styles.emptyBagText}>Bag</Text>
+            <Feather name="shopping-bag" size={38} color="#77777C" />
           </View>
           <Text
             style={[
@@ -328,25 +334,25 @@ const [customizationLabels, setCustomizationLabels] = useState<
             style={styles.navItem}
             onPress={() => navigation.navigate('Menu')}
           >
-            <Text style={styles.navIcon}>fork</Text>
+            <Utensils size={22} color="#696969" strokeWidth={2} />
             <Text style={styles.navLabel}>Menu</Text>
           </Pressable>
           <Pressable style={styles.navItem} onPress={() => undefined}>
-            <Text style={styles.navIconActive}>Bag</Text>
+            <ShoppingCart size={22} color="#C64B32" strokeWidth={2} />
             <Text style={styles.navLabelActive}>Cart</Text>
           </Pressable>
           <Pressable
             style={styles.navItem}
             onPress={() => navigation.navigate('OrderHistory')}
           >
-            <Text style={styles.navIcon}>list</Text>
+            <Feather name="file-text" size={22} color="#696969" />
             <Text style={styles.navLabel}>Orders</Text>
           </Pressable>
           <Pressable
             style={styles.navItem}
             onPress={() => navigation.navigate('Profile')}
           >
-            <Text style={styles.navIcon}>user</Text>
+            <UserRound size={22} color="#696969" strokeWidth={2} />
             <Text style={styles.navLabel}>Profile</Text>
           </Pressable>
         </View>
@@ -414,10 +420,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 28,
   },
-  emptyBagText: {
-    color: '#77777C',
-    fontSize: 18,
-  },
   emptyTitle: {
     color: '#24161A',
     fontFamily: 'Georgia',
@@ -464,16 +466,6 @@ const styles = StyleSheet.create({
   navItem: {
     flex: 1,
     alignItems: 'center',
-  },
-  navIcon: {
-    color: '#696969',
-    fontSize: 18,
-    lineHeight: 26,
-  },
-  navIconActive: {
-    color: '#C64B32',
-    fontSize: 18,
-    lineHeight: 26,
   },
   navLabel: {
     color: '#696969',
@@ -547,10 +539,6 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  quantityButtonText: {
-    fontSize: 20,
-    color: '#251A16',
   },
   quantity: {
     marginHorizontal: 14,
