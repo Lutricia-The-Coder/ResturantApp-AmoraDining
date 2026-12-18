@@ -37,6 +37,11 @@ https://drive.google.com/file/d/1GiBA_uv4VYr1_GrB3JynBUYJPHVgh9gF/view?usp=shari
     <td align="center"><strong>Orders</strong><br><img src="assets/preview/orders.jpg" alt="Amora Dining orders screen" width="220"></td>
     <td align="center"><strong>Order History</strong><br><img src="assets/preview/order-history.jpg" alt="Amora Dining order history screen" width="220"></td>
   </tr>
+  <tr>
+    <td align="center"><strong>Registration</strong><br><img src="assets/preview/registration.jpg" alt="Amora Dining registration screen" width="220"></td>
+    <td></td>
+    <td></td>
+  </tr>
 </table>
 
 ## 3. Main Features
