@@ -10,7 +10,17 @@
     "ios": {
       "supportsTablet": true
     },
-    "android": {
+"android": {
+  "package": "com.amoradining.app",
+  "adaptiveIcon": {
+    "backgroundColor": "#E6F4FE",
+    "foregroundImage": "./assets/android-icon-foreground.png",
+    "backgroundImage": "./assets/android-icon-background.png",
+    "monochromeImage": "./assets/android-icon-monochrome.png"
+  },
+  "predictiveBackGestureEnabled": false
+},
+      
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -26,4 +36,4 @@
       "expo-secure-store"
     ]
   }
-}
+

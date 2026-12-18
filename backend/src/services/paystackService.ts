@@ -32,7 +32,9 @@ export const initializePaystackPayment = async (
   orderId: string
 ) => {
   const secretKey = process.env.PAYSTACK_SECRET_KEY;
+const callbackUrl = process.env.PAYSTACK_CALLBACK_URL;
 
+console.log("Paystack callback URL:", callbackUrl);
   if (!secretKey) {
     throw new Error("Paystack secret key is not configured.");
   }
@@ -49,7 +51,7 @@ export const initializePaystackPayment = async (
   email,
   amount: Math.round(amount * 100),
   currency: "ZAR",
-  callback_url: process.env.PAYSTACK_CALLBACK_URL,
+  callback_url: callbackUrl,
   metadata: {
     order_id: orderId,
   },
