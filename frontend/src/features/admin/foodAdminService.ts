@@ -11,6 +11,18 @@ export const fetchAdminCategories = async (): Promise<FoodCategory[]> => {
   return response.data.categories;
 };
 
+// Create a food category.
+export const createAdminFoodCategory = async (
+  categoryData: {
+    restaurant_id: string;
+    name: string;
+    description?: string;
+  }
+): Promise<FoodCategory> => {
+  const response = await api.post('/food/categories', categoryData);
+  return response.data.category;
+};
+
 // Retrieve all food items, including unavailable items, for the admin dashboard.
 export const fetchAdminFoodItems = async (): Promise<FoodItem[]> => {
   const response = await api.get('/food/admin/items');

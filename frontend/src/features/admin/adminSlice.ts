@@ -17,6 +17,7 @@ import type {
 
 import {
   fetchAdminCategories,
+  createAdminFoodCategory,
   fetchAdminFoodItems,
   createAdminFoodItem,
   updateAdminFoodItem,
@@ -48,6 +49,8 @@ interface AdminState {
   foodLoading: boolean;
   foodError: string | null;
   foodSaving: boolean;
+  categoryError: string | null;
+  categorySaving: boolean;
 }
 
 const initialState: AdminState = {
@@ -65,6 +68,8 @@ const initialState: AdminState = {
   foodLoading: false,
   foodError: null,
   foodSaving: false,
+  categoryError: null,
+  categorySaving: false,
 };
 
 // Load all customer orders.
@@ -90,6 +95,16 @@ export const saveRestaurant = createAsyncThunk(
 export const loadAdminCategories = createAsyncThunk(
   'admin/loadCategories',
   async () => await fetchAdminCategories()
+);
+
+// Create a food category.
+export const addAdminFoodCategory = createAsyncThunk(
+  'admin/addFoodCategory',
+  async (categoryData: {
+    restaurant_id: string;
+    name: string;
+    description?: string;
+  }) => await createAdminFoodCategory(categoryData)
 );
 
 // Load food items.
@@ -191,6 +206,21 @@ const adminSlice = createSlice({
       .addCase(loadAdminCategories.rejected, (state, action) => {
         state.foodError =
           action.error.message || 'Unable to load food categories.';
+      })
+
+      // Create food category.
+      .addCase(addAdminFoodCategory.pending, (state) => {
+        state.categorySaving = true;
+        state.categoryError = null;
+      })
+      .addCase(addAdminFoodCategory.fulfilled, (state, action) => {
+        state.categorySaving = false;
+        state.foodCategories.push(action.payload);
+      })
+      .addCase(addAdminFoodCategory.rejected, (state, action) => {
+        state.categorySaving = false;
+        state.categoryError =
+          action.error.message || 'Unable to create food category.';
       })
 
       // Food items.

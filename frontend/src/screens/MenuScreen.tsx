@@ -1,5 +1,5 @@
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -8,6 +8,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -21,6 +22,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Menu'>;
 
 export default function MenuScreen({ navigation }: Props) {
   const dispatch = useAppDispatch();
+  const [searchQuery, setSearchQuery] = useState('');
 
   const { categories, foodItems, isLoading, error } = useAppSelector(
     (state) => state.menu
@@ -42,6 +44,13 @@ export default function MenuScreen({ navigation }: Props) {
       dispatch(loadFoodItems());
     }
   };
+
+  const normalizedSearch = searchQuery.trim().toLocaleLowerCase();
+  const filteredFoodItems = foodItems.filter((item) =>
+    [item.name, item.description, item.ingredients]
+      .filter((value): value is string => Boolean(value))
+      .some((value) => value.toLocaleLowerCase().includes(normalizedSearch))
+  );
 
   const renderFoodItem = ({ item }: { item: FoodItem }) => (
     <Pressable
@@ -165,18 +174,28 @@ export default function MenuScreen({ navigation }: Props) {
       </ScrollView>
 
       <Text style={styles.sectionHeading}>Our Menu</Text>
+      <TextInput
+        style={styles.searchInput}
+        value={searchQuery}
+        onChangeText={setSearchQuery}
+        placeholder="Search menu items"
+        accessibilityLabel="Search menu items"
+        returnKeyType="search"
+      />
 
       {isLoading ? (
         <ActivityIndicator size="large" color="#153D30" />
       ) : error ? (
         <Text style={styles.errorText}>{error}</Text>
-      ) : foodItems.length === 0 ? (
+      ) : filteredFoodItems.length === 0 ? (
         <Text style={styles.emptyText}>
-          No food items are currently available.
+          {normalizedSearch
+            ? 'No menu items match your search.'
+            : 'No food items are currently available.'}
         </Text>
       ) : (
         <FlatList
-          data={foodItems}
+          data={filteredFoodItems}
           keyExtractor={(item) => item.id}
           renderItem={renderFoodItem}
           contentContainerStyle={styles.foodList}
@@ -246,6 +265,15 @@ const styles = StyleSheet.create({
   categoryText: {
     color: '#FFFFFF',
     fontWeight: '600',
+  },
+  searchInput: {
+    borderWidth: 1,
+    borderColor: '#DDDDDD',
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 16,
+    marginBottom: 16,
   },
   foodList: {
     paddingBottom: 20,

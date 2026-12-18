@@ -20,6 +20,7 @@ import {
   addAdminFoodItem,
   editAdminFoodItem,
   removeAdminFoodItem,
+  addAdminFoodCategory,
 } from '../features/admin/adminSlice';
 
 import type { FoodItem } from '../features/menu/menuTypes';
@@ -33,11 +34,15 @@ export default function AdminFoodScreen() {
     foodLoading,
     foodError,
     foodSaving,
+    categoryError,
+    categorySaving,
     restaurant,
   } = useAppSelector((state) => state.admin);
 
   const [selectedFoodId, setSelectedFoodId] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState('');
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [newCategoryDescription, setNewCategoryDescription] = useState('');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [ingredients, setIngredients] = useState('');
@@ -132,6 +137,41 @@ export default function AdminFoodScreen() {
     }
   };
 
+  const handleCreateCategory = async () => {
+    if (!newCategoryName.trim()) {
+      Alert.alert('Validation', 'Enter a category name.');
+      return;
+    }
+
+    if (!restaurant?.id) {
+      Alert.alert(
+        'Restaurant unavailable',
+        'Restaurant information could not be loaded. Please try again.'
+      );
+      return;
+    }
+
+    const result = await dispatch(
+      addAdminFoodCategory({
+        restaurant_id: restaurant.id,
+        name: newCategoryName.trim(),
+        description: newCategoryDescription.trim() || undefined,
+      })
+    );
+
+    if (addAdminFoodCategory.fulfilled.match(result)) {
+      setCategoryId(result.payload.id);
+      setNewCategoryName('');
+      setNewCategoryDescription('');
+      Alert.alert('Success', 'Food category created successfully.');
+    } else {
+      Alert.alert(
+        'Unable to create category',
+        result.error.message || 'Please try again.'
+      );
+    }
+  };
+
 
 const handleDelete = async (foodItemId: string) => {
   const deleteItem = async () => {
@@ -179,6 +219,38 @@ const handleDelete = async (foodItemId: string) => {
       <Text style={styles.subtitle}>
         Add, update and remove food items from your restaurant menu.
       </Text>
+
+      <View style={styles.categoryForm}>
+        <Text style={styles.formHeading}>Add Menu Category</Text>
+        <TextInput
+          style={styles.input}
+          value={newCategoryName}
+          onChangeText={setNewCategoryName}
+          placeholder="Category name (e.g. Desserts)"
+          autoCapitalize="words"
+        />
+        <TextInput
+          style={[styles.input, styles.multiline, styles.categoryDescription]}
+          value={newCategoryDescription}
+          onChangeText={setNewCategoryDescription}
+          placeholder="Description (optional)"
+          multiline
+        />
+        {categoryError && (
+          <Text style={styles.errorText}>{categoryError}</Text>
+        )}
+        <TouchableOpacity
+          style={[styles.button, categorySaving && styles.disabledButton]}
+          onPress={handleCreateCategory}
+          disabled={categorySaving}
+        >
+          {categorySaving ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Text style={styles.buttonText}>Add Category</Text>
+          )}
+        </TouchableOpacity>
+      </View>
 
       <View style={styles.form}>
         <Text style={styles.formHeading}>
@@ -301,6 +373,9 @@ const handleDelete = async (foodItemId: string) => {
         foodItems.map((item) => (
           <View key={item.id} style={styles.foodCard}>
             <Text style={styles.foodName}>{item.name}</Text>
+            <Text style={styles.foodStatus}>
+              Category: {foodCategories.find((category) => category.id === item.category_id)?.name || 'Uncategorized'}
+            </Text>
             <Text style={styles.foodDescription}>
               {item.description || 'No description available.'}
             </Text>
@@ -363,6 +438,15 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 12,
     marginBottom: 28,
+  },
+  categoryForm: {
+    backgroundColor: '#FFFFFF',
+    padding: 20,
+    borderRadius: 12,
+    marginBottom: 20,
+  },
+  categoryDescription: {
+    marginTop: 10,
   },
   formHeading: {
     fontSize: 19,
