@@ -10,6 +10,7 @@ export type PaymentStatus =
   | "pending"
   | "paid"
   | "failed"
+  | "cancelled"
   | "refunded";
 
 export interface Order {

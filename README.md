@@ -140,6 +140,10 @@ PAYSTACK_CALLBACK_URL=http://localhost:8082/
 
 Replace the example values with your actual credentials.
 
+For production, set `PAYSTACK_CALLBACK_URL` to the public frontend URL, not
+the backend API URL. The frontend reads the payment reference and opens the
+orders screen after verification.
+
 **Important:** Never upload your `.env` file, database password, JWT secret, or Paystack secret key to GitHub.
 
 ### Step 5: Start the backend server

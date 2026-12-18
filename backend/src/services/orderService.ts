@@ -301,6 +301,7 @@ export const verifyCustomerPayment = async (
       success: true,
       message: "This order has already been paid.",
       orderId: order.id,
+      paymentStatus: "paid",
     };
   }
 
@@ -317,7 +318,23 @@ export const verifyCustomerPayment = async (
     throw new Error("Payment details could not be verified.");
   }
 
-  
+  if (["abandoned", "cancelled", "canceled"].includes(payment.status)) {
+    await pool.query(
+      `UPDATE orders
+       SET payment_status = 'cancelled',
+           updated_at = CURRENT_TIMESTAMP
+       WHERE id = $1 AND user_id = $2 AND payment_status <> 'paid'`,
+      [order.id, userId]
+    );
+
+    return {
+      success: false,
+      message: "Payment was cancelled.",
+      orderId: order.id,
+      paymentStatus: "cancelled",
+    };
+  }
+
   // Handle a successful payment.
   if (payment.status === "success") {
     const cardBrand = payment.authorization?.card_type ?? null;
@@ -371,6 +388,7 @@ export const verifyCustomerPayment = async (
         success: true,
         message: "Payment successful. Your order is confirmed.",
         orderId: order.id,
+        paymentStatus: "paid",
       };
     } catch (error) {
       await client.query("ROLLBACK");
@@ -385,7 +403,7 @@ export const verifyCustomerPayment = async (
     `UPDATE orders
      SET payment_status = 'failed',
          updated_at = CURRENT_TIMESTAMP
-     WHERE id = $1 AND user_id = $2`,
+     WHERE id = $1 AND user_id = $2 AND payment_status <> 'paid'`,
     [order.id, userId]
   );
 
@@ -393,6 +411,7 @@ export const verifyCustomerPayment = async (
     success: false,
     message: "Payment was unsuccessful. Please try again.",
     orderId: order.id,
+    paymentStatus: "failed",
   };
 };
 // Retrieve all orders for the admin dashboard.

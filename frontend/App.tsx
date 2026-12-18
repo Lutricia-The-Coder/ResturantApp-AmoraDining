@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { Provider } from 'react-redux';
 import {
+  createNavigationContainerRef,
   NavigationContainer,
   type InitialState,
 } from '@react-navigation/native';
@@ -30,6 +31,7 @@ import {
 } from './src/features/orders/orderSlice';
 import { loadCart } from './src/features/cart/cartSlice';
 import { loadRestaurant } from './src/features/admin/adminSlice';
+import type { RootStackParamList } from './src/navigation/RootNavigator';
 import RootNavigator from './src/navigation/RootNavigator';
 import api from './src/services/api';
 import {
@@ -53,6 +55,9 @@ const ADMIN_ROUTES = new Set([
   'AdminRestaurant',
   'AdminFood',
 ]);
+
+const navigationRef =
+  createNavigationContainerRef<RootStackParamList>();
 
 const getRouteNames = (state: InitialState): string[] => {
   const names: string[] = [];
@@ -80,11 +85,20 @@ function AppContent() {
   const processedReference = useRef<string | null>(null);
   const reportedNavigationError = useRef(false);
   const profileRefreshStarted = useRef(false);
+  const pendingOrderHistoryNavigation = useRef(false);
   const [profileReady, setProfileReady] = useState(false);
   const [navigationState, setNavigationState] = useState<
     InitialState | undefined
   >();
   const [navigationStateLoaded, setNavigationStateLoaded] = useState(false);
+
+  const navigateToOrderHistory = () => {
+    if (navigationRef.isReady()) {
+      navigationRef.navigate('OrderHistory');
+    } else {
+      pendingOrderHistoryNavigation.current = true;
+    }
+  };
 
   useEffect(() => {
     const interceptor = api.interceptors.request.use((config) => {
@@ -220,18 +234,25 @@ function AppContent() {
           confirmPayment(reference)
         ).unwrap();
 
-        Alert.alert(
-          result.success ? 'Payment successful' : 'Payment unsuccessful',
-          result.message
-        );
+        const title =
+          result.paymentStatus === 'cancelled'
+            ? 'Payment cancelled'
+            : result.success
+              ? 'Payment successful'
+              : 'Payment unsuccessful';
+
+        Alert.alert(title, result.message);
 
         dispatch(loadOrders());
         dispatch(loadCart());
+        navigateToOrderHistory();
       } catch {
         Alert.alert(
           'Payment verification failed',
           'We could not verify your payment. Please check your order history.'
         );
+        dispatch(loadOrders());
+        navigateToOrderHistory();
       }
     };
 
@@ -272,7 +293,14 @@ function AppContent() {
     <SafeAreaProvider>
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <NavigationContainer
+          ref={navigationRef}
           initialState={navigationState}
+          onReady={() => {
+            if (pendingOrderHistoryNavigation.current) {
+              pendingOrderHistoryNavigation.current = false;
+              navigationRef.navigate('OrderHistory');
+            }
+          }}
           onStateChange={(state) => {
             if (!state) {
               return;

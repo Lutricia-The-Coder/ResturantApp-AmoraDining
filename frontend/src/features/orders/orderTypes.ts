@@ -10,6 +10,7 @@ export type PaymentStatus =
   | 'pending'
   | 'paid'
   | 'failed'
+  | 'cancelled'
   | 'refunded';
 
 export interface OrderItem {
@@ -56,6 +57,7 @@ export interface VerifyPaymentResponse {
   success: boolean;
   message: string;
   orderId: string;
+  paymentStatus: Extract<PaymentStatus, 'paid' | 'cancelled' | 'failed'>;
 }
 
 export interface OrdersResponse {
