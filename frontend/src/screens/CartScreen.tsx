@@ -10,6 +10,7 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
@@ -18,6 +19,7 @@ import {
   deleteCartItem,
   emptyCart,
 } from '../features/cart/cartSlice';
+import { loadRestaurant } from '../features/admin/adminSlice';
 import type { CartItem } from '../features/cart/cartTypes';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/RootNavigator';
@@ -32,15 +34,19 @@ type CartScreenProps = NativeStackScreenProps<
 
 export default function CartScreen({ navigation }: CartScreenProps) {
   const dispatch = useAppDispatch();
+  const { width } = useWindowDimensions();
+  const isNarrow = width < 600;
 const [customizationLabels, setCustomizationLabels] = useState<
   Record<string, string[]>
 >({});
   const { cart, isLoading, error } = useAppSelector(
     (state) => state.cart
   );
+  const { restaurant } = useAppSelector((state) => state.admin);
 
   useEffect(() => {
     dispatch(loadCart());
+    dispatch(loadRestaurant());
   }, [dispatch]);
 
   useEffect(() => {
@@ -272,48 +278,272 @@ const [customizationLabels, setCustomizationLabels] = useState<
     );
   }
 
+  if (!cart || cart.items.length === 0) {
+    return (
+      <View style={styles.emptyContainer}>
+        <View
+          style={[
+            styles.emptyHeader,
+            isNarrow
+              ? { paddingHorizontal: 16 }
+              : { paddingHorizontal: 40 },
+          ]}
+        >
+          <View style={styles.brandGroup}>
+            <View style={styles.emptyBrandMark}>
+              <Text style={styles.emptyBrandMarkText}>A</Text>
+            </View>
+            <Text
+              style={[
+                styles.emptyBrandName,
+                isNarrow && { fontSize: 20 },
+              ]}
+              numberOfLines={1}
+            >
+              {restaurant?.name || 'Amora Dining'}
+            </Text>
+          </View>
+
+          <View style={styles.statusButton}>
+            <View style={styles.statusDot} />
+            <Text style={styles.statusText}>Open</Text>
+          </View>
+        </View>
+
+        <View style={styles.emptyState}>
+          <View style={styles.emptyBagIcon}>
+            <Text style={styles.emptyBagText}>Bag</Text>
+          </View>
+          <Text
+            style={[
+              styles.emptyTitle,
+              isNarrow && { fontSize: 28 },
+            ]}
+          >
+            Your cart is empty
+          </Text>
+          <Text
+            style={[
+              styles.emptyDescription,
+              isNarrow && { maxWidth: 280 },
+            ]}
+          >
+            Start with something off the fire. Sides, extras and drinks can all be added as you go.
+          </Text>
+          <Pressable
+            style={styles.browseButton}
+            onPress={() => navigation.navigate('Menu')}
+          >
+            <Text style={styles.browseButtonText}>Browse the menu</Text>
+          </Pressable>
+        </View>
+
+        <View style={styles.bottomNav}>
+          <Pressable
+            style={styles.navItem}
+            onPress={() => navigation.navigate('Menu')}
+          >
+            <Text style={styles.navIcon}>fork</Text>
+            <Text style={styles.navLabel}>Menu</Text>
+          </Pressable>
+          <Pressable style={styles.navItem} onPress={() => undefined}>
+            <Text style={styles.navIconActive}>Bag</Text>
+            <Text style={styles.navLabelActive}>Cart</Text>
+          </Pressable>
+          <Pressable
+            style={styles.navItem}
+            onPress={() => navigation.navigate('OrderHistory')}
+          >
+            <Text style={styles.navIcon}>list</Text>
+            <Text style={styles.navLabel}>Orders</Text>
+          </Pressable>
+          <Pressable
+            style={styles.navItem}
+            onPress={() => navigation.navigate('Profile')}
+          >
+            <Text style={styles.navIcon}>user</Text>
+            <Text style={styles.navLabel}>Profile</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>My Cart</Text>
+      <FlatList
+        data={cart.items}
+        keyExtractor={(item) => item.id}
+        renderItem={renderCartItem}
+        contentContainerStyle={styles.listContent}
+      />
 
-      {!cart || cart.items.length === 0 ? (
-        <View style={styles.centered}>
-          <Text style={styles.emptyText}>Your cart is empty.</Text>
-        </View>
-      ) : (
-        <>
-          <FlatList
-            data={cart.items}
-            keyExtractor={(item) => item.id}
-            renderItem={renderCartItem}
-            contentContainerStyle={styles.listContent}
-          />
+      <View style={styles.summary}>
+        <Text style={styles.total}>
+          Total: R{Number(cart.total_amount).toFixed(2)}
+        </Text>
 
-          <View style={styles.summary}>
-            <Text style={styles.total}>
-              Total: R{Number(cart.total_amount).toFixed(2)}
-            </Text>
-
-            <Pressable
-              style={styles.clearButton}
-              onPress={handleClearCart}
-            >
-              <Text style={styles.clearButtonText}>Clear Cart</Text>
-            </Pressable>
-            <Pressable
-  style={styles.checkoutButton}
-  onPress={() => navigation.navigate('Checkout')}
->
-  <Text style={styles.checkoutButtonText}>Proceed to Checkout</Text>
-</Pressable>
-          </View>
-        </>
-      )}
+        <Pressable
+          style={styles.clearButton}
+          onPress={handleClearCart}
+        >
+          <Text style={styles.clearButtonText}>Clear Cart</Text>
+        </Pressable>
+        <Pressable
+          style={styles.checkoutButton}
+          onPress={() => navigation.navigate('Checkout')}
+        >
+          <Text style={styles.checkoutButtonText}>Proceed to Checkout</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  emptyContainer: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  emptyHeader: {
+    height: 96,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E8E8E8',
+  },
+  brandGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  emptyBrandMark: {
+    width: 54,
+    height: 54,
+    borderRadius: 16,
+    backgroundColor: '#25151A',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 16,
+  },
+  emptyBrandMarkText: {
+    color: '#FFFFFF',
+    fontFamily: 'Georgia',
+    fontSize: 24,
+    fontWeight: '800',
+  },
+  emptyBrandName: {
+    color: '#24161A',
+    fontFamily: 'Georgia',
+    fontSize: 26,
+    fontWeight: '800',
+  },
+  statusButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#7ED4A7',
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+  },
+  statusDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#21C57A',
+    marginRight: 8,
+  },
+  statusText: {
+    color: '#2D7861',
+    fontWeight: '600',
+  },
+  emptyState: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+    paddingBottom: 100,
+  },
+  emptyBagIcon: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: '#F5F5F7',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 28,
+  },
+  emptyBagText: {
+    color: '#77777C',
+    fontSize: 18,
+  },
+  emptyTitle: {
+    color: '#24161A',
+    fontFamily: 'Georgia',
+    fontSize: 34,
+    lineHeight: 42,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  emptyDescription: {
+    maxWidth: 520,
+    color: '#4C73A4',
+    fontSize: 16,
+    lineHeight: 25,
+    textAlign: 'center',
+    marginTop: 12,
+  },
+  browseButton: {
+    minWidth: 280,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: '#C64B32',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 32,
+  },
+  browseButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  bottomNav: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 76,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderTopColor: '#E9E6E2',
+  },
+  navItem: {
+    width: 90,
+    alignItems: 'center',
+  },
+  navIcon: {
+    color: '#696969',
+    fontSize: 18,
+    lineHeight: 26,
+  },
+  navIconActive: {
+    color: '#C64B32',
+    fontSize: 18,
+    lineHeight: 26,
+  },
+  navLabel: {
+    color: '#696969',
+    fontSize: 13,
+  },
+  navLabelActive: {
+    color: '#C64B32',
+    fontSize: 13,
+  },
   container: {
     flex: 1,
     backgroundColor: '#FFF9F5',
