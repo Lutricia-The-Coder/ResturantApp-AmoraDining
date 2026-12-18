@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -48,19 +50,41 @@ const ProfileScreen = () => {
   const handleUpdateProfile = async () => {
     setSuccessMessage('');
 
-    const result = await dispatch(
-      updateProfile({
-        name: name.trim(),
-        surname: surname.trim(),
-        email: email.trim(),
-        contact_number: contactNumber.trim(),
-        address: address.trim(),
-      })
-    );
+    const saveProfile = async () => {
+      const result = await dispatch(
+        updateProfile({
+          name: name.trim(),
+          surname: surname.trim(),
+          email: email.trim(),
+          contact_number: contactNumber.trim(),
+          address: address.trim(),
+        })
+      );
 
-    if (updateProfile.fulfilled.match(result)) {
-      setSuccessMessage('Profile updated successfully.');
+      if (updateProfile.fulfilled.match(result)) {
+        setSuccessMessage('Profile updated successfully.');
+        Alert.alert('Success', 'Profile updated successfully.');
+      }
+    };
+
+    const confirmationMessage =
+      'Are you sure you want to save these profile changes?';
+
+    if (Platform.OS === 'web') {
+      if (window.confirm(confirmationMessage)) {
+        await saveProfile();
+      }
+      return;
     }
+
+    Alert.alert(
+      'Save Changes',
+      confirmationMessage,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Save', onPress: () => void saveProfile() },
+      ]
+    );
   };
 
   if (!user && profileLoading) {

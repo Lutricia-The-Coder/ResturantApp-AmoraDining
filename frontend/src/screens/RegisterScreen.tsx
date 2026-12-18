@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 import {
+  Alert,
   View,
   Text,
   TextInput,
@@ -61,6 +62,7 @@ export default function RegisterScreen({ navigation }: Props) {
           address: address.trim(),
         })
       ).unwrap();
+      Alert.alert('Success', 'Account created successfully.');
     } catch {
       // The Redux slice stores the backend error message.
     }
@@ -73,55 +75,62 @@ export default function RegisterScreen({ navigation }: Props) {
         Join Amora Dining and enjoy delicious meals.
       </Text>
 
+      <Text style={styles.label}>First Name</Text>
       <TextInput
         style={styles.input}
-        placeholder="First name"
+        placeholder="Enter your first name"
         value={name}
         onChangeText={setName}
       />
 
+      <Text style={styles.label}>Surname</Text>
       <TextInput
         style={styles.input}
-        placeholder="Surname"
+        placeholder="Enter your surname"
         value={surname}
         onChangeText={setSurname}
       />
 
+      <Text style={styles.label}>Email Address</Text>
       <TextInput
         style={styles.input}
-        placeholder="Email address"
+        placeholder="Enter your email address"
         keyboardType="email-address"
         autoCapitalize="none"
         value={email}
         onChangeText={setEmail}
       />
 
+      <Text style={styles.label}>Contact Number</Text>
       <TextInput
         style={styles.input}
-        placeholder="Contact number"
+        placeholder="Enter your contact number"
         keyboardType="phone-pad"
         value={contactNumber}
         onChangeText={setContactNumber}
       />
 
+      <Text style={styles.label}>Delivery Address</Text>
       <TextInput
         style={styles.input}
-        placeholder="Delivery address"
+        placeholder="Enter your delivery address"
         value={address}
         onChangeText={setAddress}
       />
 
+      <Text style={styles.label}>Password</Text>
       <TextInput
         style={styles.input}
-        placeholder="Password"
+        placeholder="Enter a password"
         secureTextEntry
         value={password}
         onChangeText={setPassword}
       />
 
+      <Text style={styles.label}>Confirm Password</Text>
       <TextInput
         style={styles.input}
-        placeholder="Confirm password"
+        placeholder="Re-enter your password"
         secureTextEntry
         value={confirmPassword}
         onChangeText={setConfirmPassword}
@@ -181,6 +190,12 @@ const styles = StyleSheet.create({
     padding: 15,
     marginBottom: 14,
     fontSize: 16,
+  },
+  label: {
+    color: '#333333',
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 8,
   },
   button: {
     backgroundColor: '#153D30',

@@ -2,8 +2,10 @@
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Image,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -121,11 +123,53 @@ const [customizationLabels, setCustomizationLabels] = useState<
   };
 
   const handleRemoveItem = (itemId: string) => {
-    dispatch(deleteCartItem(itemId));
+    const removeItem = async () => {
+      const result = await dispatch(deleteCartItem(itemId));
+      if (deleteCartItem.fulfilled.match(result)) {
+        Alert.alert('Success', 'Cart item removed successfully.');
+      }
+    };
+
+    if (Platform.OS === 'web') {
+      if (window.confirm('Are you sure you want to remove this item?')) {
+        void removeItem();
+      }
+      return;
+    }
+
+    Alert.alert(
+      'Remove Item',
+      'Are you sure you want to remove this item?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Remove', style: 'destructive', onPress: () => void removeItem() },
+      ]
+    );
   };
 
   const handleClearCart = () => {
-    dispatch(emptyCart());
+    const clearCart = async () => {
+      const result = await dispatch(emptyCart());
+      if (emptyCart.fulfilled.match(result)) {
+        Alert.alert('Success', 'Cart cleared successfully.');
+      }
+    };
+
+    if (Platform.OS === 'web') {
+      if (window.confirm('Are you sure you want to clear the entire cart?')) {
+        void clearCart();
+      }
+      return;
+    }
+
+    Alert.alert(
+      'Clear Cart',
+      'Are you sure you want to clear the entire cart?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Clear Cart', style: 'destructive', onPress: () => void clearCart() },
+      ]
+    );
   };
 
   const renderCartItem = ({ item }: { item: CartItem }) => (

@@ -102,39 +102,61 @@ export default function AdminFoodScreen() {
       is_available: isAvailable,
     };
 
-    if (selectedFoodId) {
-      const result = await dispatch(
-        editAdminFoodItem({
-          foodItemId: selectedFoodId,
-          foodItemData: foodData,
-        })
-      );
-
-      if (editAdminFoodItem.fulfilled.match(result)) {
-        Alert.alert('Success', 'Food item updated successfully.');
-        resetForm();
-      }
-    } else {
-      if (!restaurant?.id) {
-        Alert.alert(
-          'Restaurant unavailable',
-          'Restaurant information could not be loaded. Please try again.'
+    const saveFoodItem = async () => {
+      if (selectedFoodId) {
+        const result = await dispatch(
+          editAdminFoodItem({
+            foodItemId: selectedFoodId,
+            foodItemData: foodData,
+          })
         );
-        return;
-      }
 
-      const result = await dispatch(
-        addAdminFoodItem({
-          restaurant_id: restaurant.id,
-          ...foodData,
-        })
-      );
+        if (editAdminFoodItem.fulfilled.match(result)) {
+          Alert.alert('Success', 'Food item updated successfully.');
+          resetForm();
+        }
+      } else {
+        if (!restaurant?.id) {
+          Alert.alert(
+            'Restaurant unavailable',
+            'Restaurant information could not be loaded. Please try again.'
+          );
+          return;
+        }
 
-      if (addAdminFoodItem.fulfilled.match(result)) {
-        Alert.alert('Success', 'Food item created successfully.');
-        resetForm();
+        const result = await dispatch(
+          addAdminFoodItem({
+            restaurant_id: restaurant.id,
+            ...foodData,
+          })
+        );
+
+        if (addAdminFoodItem.fulfilled.match(result)) {
+          Alert.alert('Success', 'Food item added successfully.');
+          resetForm();
+        }
       }
+    };
+
+    const confirmationMessage = selectedFoodId
+      ? 'Are you sure you want to update this food item?'
+      : 'Are you sure you want to add this food item?';
+
+    if (Platform.OS === 'web') {
+      if (window.confirm(confirmationMessage)) {
+        await saveFoodItem();
+      }
+      return;
     }
+
+    Alert.alert(
+      selectedFoodId ? 'Update Food Item' : 'Add Food Item',
+      confirmationMessage,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: selectedFoodId ? 'Update' : 'Add', onPress: () => void saveFoodItem() },
+      ]
+    );
   };
 
   const handleCreateCategory = async () => {
@@ -151,25 +173,43 @@ export default function AdminFoodScreen() {
       return;
     }
 
-    const result = await dispatch(
-      addAdminFoodCategory({
-        restaurant_id: restaurant.id,
-        name: newCategoryName.trim(),
-        description: newCategoryDescription.trim() || undefined,
-      })
-    );
-
-    if (addAdminFoodCategory.fulfilled.match(result)) {
-      setCategoryId(result.payload.id);
-      setNewCategoryName('');
-      setNewCategoryDescription('');
-      Alert.alert('Success', 'Food category created successfully.');
-    } else {
-      Alert.alert(
-        'Unable to create category',
-        result.error.message || 'Please try again.'
+    const createCategory = async () => {
+      const result = await dispatch(
+        addAdminFoodCategory({
+          restaurant_id: restaurant.id,
+          name: newCategoryName.trim(),
+          description: newCategoryDescription.trim() || undefined,
+        })
       );
+
+      if (addAdminFoodCategory.fulfilled.match(result)) {
+        setCategoryId(result.payload.id);
+        setNewCategoryName('');
+        setNewCategoryDescription('');
+        Alert.alert('Success', 'Food category added successfully.');
+      } else {
+        Alert.alert(
+          'Unable to add category',
+          result.error.message || 'Please try again.'
+        );
+      }
+    };
+
+    if (Platform.OS === 'web') {
+      if (window.confirm('Are you sure you want to add this category?')) {
+        await createCategory();
+      }
+      return;
     }
+
+    Alert.alert(
+      'Add Category',
+      'Are you sure you want to add this category?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Add', onPress: () => void createCategory() },
+      ]
+    );
   };
 
 

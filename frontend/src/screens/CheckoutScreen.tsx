@@ -3,6 +3,7 @@ import { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -37,22 +38,44 @@ export default function CheckoutScreen() {
       return;
     }
 
-    try {
-      const result = await dispatch(
-        startCheckout({
-          delivery_address: deliveryAddress.trim(),
-        })
-      ).unwrap();
+    const proceedToPayment = async () => {
+      try {
+        const result = await dispatch(
+          startCheckout({
+            delivery_address: deliveryAddress.trim(),
+          })
+        ).unwrap();
 
-      await Linking.openURL(result.order.authorization_url);
-    } catch (checkoutError) {
-      Alert.alert(
-        'Checkout failed',
-        typeof checkoutError === 'string'
-          ? checkoutError
-          : 'Unable to start checkout. Please try again.'
-      );
+        Alert.alert('Success', 'Checkout started successfully.');
+        await Linking.openURL(result.order.authorization_url);
+      } catch (checkoutError) {
+        Alert.alert(
+          'Checkout failed',
+          typeof checkoutError === 'string'
+            ? checkoutError
+            : 'Unable to start checkout. Please try again.'
+        );
+      }
+    };
+
+    const confirmationMessage =
+      'Are you sure you want to proceed to payment for this order?';
+
+    if (Platform.OS === 'web') {
+      if (window.confirm(confirmationMessage)) {
+        await proceedToPayment();
+      }
+      return;
     }
+
+    Alert.alert(
+      'Proceed to Payment',
+      confirmationMessage,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Proceed', onPress: () => void proceedToPayment() },
+      ]
+    );
   };
 
   if (!cart || cart.items.length === 0) {

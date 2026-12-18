@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -54,20 +55,38 @@ export default function AdminRestaurantScreen() {
       return;
     }
 
-    const result = await dispatch(
-      saveRestaurant({
-        name: name.trim(),
-        description: description.trim() || null,
-        address: address.trim() || null,
-        contact_number: contactNumber.trim() || null,
-        email: email.trim() || null,
-        image_url: imageUrl.trim() || null,
-      })
-    );
+    const save = async () => {
+      const result = await dispatch(
+        saveRestaurant({
+          name: name.trim(),
+          description: description.trim() || null,
+          address: address.trim() || null,
+          contact_number: contactNumber.trim() || null,
+          email: email.trim() || null,
+          image_url: imageUrl.trim() || null,
+        })
+      );
 
-    if (saveRestaurant.fulfilled.match(result)) {
-      Alert.alert('Success', 'Restaurant information updated.');
+      if (saveRestaurant.fulfilled.match(result)) {
+        Alert.alert('Success', 'Restaurant information updated successfully.');
+      }
+    };
+
+    if (Platform.OS === 'web') {
+      if (window.confirm('Are you sure you want to save these restaurant changes?')) {
+        await save();
+      }
+      return;
     }
+
+    Alert.alert(
+      'Save Changes',
+      'Are you sure you want to save these restaurant changes?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Save', onPress: () => void save() },
+      ]
+    );
   };
 
   if (restaurantLoading) {
