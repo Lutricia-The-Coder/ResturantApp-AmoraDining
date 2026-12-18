@@ -180,7 +180,30 @@ const [customizationLabels, setCustomizationLabels] = useState<
         <Text style={styles.subtotal}>
           Subtotal: R{Number(item.subtotal).toFixed(2)}
         </Text>
+        <Pressable
+          onPress={() => {
+            const optionIds = item.customizations?.optionIds;
+            const removedIds = item.customizations?.removedIngredientIds;
 
+            navigation.navigate('FoodDetails', {
+              foodItemId: item.food_item_id,
+              cartItemId: item.id,
+              quantity: item.quantity,
+              selectedOptionIds: Array.isArray(optionIds)
+                ? optionIds.filter(
+                    (id): id is string => typeof id === 'string'
+                  )
+                : [],
+              removedIngredientIds: Array.isArray(removedIds)
+                ? removedIds.filter(
+                    (id): id is string => typeof id === 'string'
+                  )
+                : [],
+            });
+          }}
+        >
+          <Text style={styles.editButton}>Edit Customizations</Text>
+        </Pressable>
         <Pressable onPress={() => handleRemoveItem(item.id)}>
           <Text style={styles.removeButton}>Remove item</Text>
         </Pressable>
@@ -388,4 +411,9 @@ customizationText: {
   color: '#6D5148',
   marginBottom: 3,
 },
+  editButton: {
+    color: '#153D30',
+    marginTop: 10,
+    fontWeight: 'bold',
+  },
 });

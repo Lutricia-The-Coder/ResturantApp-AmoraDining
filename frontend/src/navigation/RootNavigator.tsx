@@ -20,7 +20,13 @@ import AdminFoodScreen from '../screens/AdminFoodScreen';
 export type RootStackParamList = {
   Menu: undefined;
   Auth: undefined;
-  FoodDetails: { foodItemId: string };
+  FoodDetails: {
+  foodItemId: string;
+  cartItemId?: string;
+  quantity?: number;
+  selectedOptionIds?: string[];
+  removedIngredientIds?: string[];
+};
   Cart: undefined;
   Checkout: undefined;
   OrderHistory: undefined;

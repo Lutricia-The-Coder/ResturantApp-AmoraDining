@@ -26,13 +26,21 @@ import type {
 } from '../features/menu/menuTypes';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import type { RootStackParamList } from '../navigation/RootNavigator';
-import { addCartItem } from '../features/cart/cartSlice';
+import { addCartItem ,editCartItem,} from '../features/cart/cartSlice';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'FoodDetails'>;
 
 export default function FoodDetailsScreen({ route, navigation }: Props) {
   const dispatch = useAppDispatch();
-  const { foodItemId } = route.params;
+ const {
+  foodItemId,
+  cartItemId,
+  quantity: initialQuantity,
+  selectedOptionIds: initialSelectedOptionIds,
+  removedIngredientIds: initialRemovedIngredientIds,
+} = route.params;
+
+const isEditing = Boolean(cartItemId);
 
   const { isAuthenticated } = useAppSelector((state) => state.auth);
   const { selectedFoodItem, isLoading, error } = useAppSelector(
@@ -44,9 +52,15 @@ export default function FoodDetailsScreen({ route, navigation }: Props) {
     OptionalIngredient[]
   >([]);
 
-  const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
-  const [removedIngredientIds, setRemovedIngredientIds] = useState<string[]>([]);
-  const [quantity, setQuantity] = useState(1);
+ const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>(
+  initialSelectedOptionIds ?? []
+);
+
+const [removedIngredientIds, setRemovedIngredientIds] = useState<string[]>(
+  initialRemovedIngredientIds ?? []
+);
+
+const [quantity, setQuantity] = useState(initialQuantity ?? 1);
 
   const [customizationLoading, setCustomizationLoading] = useState(true);
   const [customizationError, setCustomizationError] = useState<string | null>(
@@ -71,9 +85,9 @@ export default function FoodDetailsScreen({ route, navigation }: Props) {
       setCustomizationError(null);
       setOptions([]);
       setOptionalIngredients([]);
-      setSelectedOptionIds([]);
-      setRemovedIngredientIds([]);
-      setQuantity(1);
+      setSelectedOptionIds(initialSelectedOptionIds ?? []);
+setRemovedIngredientIds(initialRemovedIngredientIds ?? []);
+setQuantity(initialQuantity ?? 1);
 
       try {
         const [loadedOptions, loadedIngredients] = await Promise.all([
@@ -103,7 +117,12 @@ export default function FoodDetailsScreen({ route, navigation }: Props) {
     return () => {
       isMounted = false;
     };
-  }, [foodItemId]);
+}, [
+  foodItemId,
+  initialSelectedOptionIds,
+  initialRemovedIngredientIds,
+  initialQuantity,
+]);
 
   const toggleOption = (optionId: string) => {
     setSelectedOptionIds((currentIds) =>
@@ -133,33 +152,54 @@ export default function FoodDetailsScreen({ route, navigation }: Props) {
 
   const totalPrice = unitPrice * quantity;
 
-  const handleAddToCart = async () => {
-    if (!isAuthenticated) {
-      navigation.navigate('Auth');
-      return;
-    }
+const handleAddToCart = async () => {
+  if (!isAuthenticated) {
+    navigation.navigate('Auth');
+    return;
+  }
 
-    setAddingToCart(true);
+  setAddingToCart(true);
 
-    try {
+  try {
+    const itemData = {
+      quantity,
+      customizations: {
+        optionIds: selectedOptionIds,
+        removedIngredientIds,
+      },
+    };
+
+    if (cartItemId) {
+      await dispatch(
+        editCartItem({
+          cartItemId,
+          itemData,
+        })
+      ).unwrap();
+
+      Alert.alert('Success', 'Cart item updated successfully.');
+      navigation.goBack();
+    } else {
       await dispatch(
         addCartItem({
           food_item_id: foodItemId,
-          quantity,
-          customizations: {
-            optionIds: selectedOptionIds,
-            removedIngredientIds,
-          },
+          ...itemData,
         })
       ).unwrap();
 
       Alert.alert('Success', 'Item added to your cart.');
-    } catch {
-      Alert.alert('Error', 'Unable to add item to your cart.');
-    } finally {
-      setAddingToCart(false);
     }
-  };
+  } catch {
+    Alert.alert(
+      'Error',
+      isEditing
+        ? 'Unable to update cart item.'
+        : 'Unable to add item to your cart.'
+    );
+  } finally {
+    setAddingToCart(false);
+  }
+};
 
   if (isLoading || !selectedFoodItem) {
     if (error) {
@@ -347,8 +387,14 @@ export default function FoodDetailsScreen({ route, navigation }: Props) {
           }
         >
           <Text style={styles.addToCartButtonText}>
-            {addingToCart ? 'Adding to Cart...' : 'Add to Cart'}
-          </Text>
+  {addingToCart
+    ? isEditing
+      ? 'Updating Cart...'
+      : 'Adding to Cart...'
+    : isEditing
+      ? 'Update Cart'
+      : 'Add to Cart'}
+</Text>
         </Pressable>
       </View>
     </ScrollView>
