@@ -43,6 +43,7 @@ export default function AdminFoodScreen() {
 
   const [selectedFoodId, setSelectedFoodId] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState('');
+  const [isCategoryDropdownOpen, setIsCategoryDropdownOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
   const [newCategoryDescription, setNewCategoryDescription] = useState('');
   const [name, setName] = useState('');
@@ -62,6 +63,7 @@ export default function AdminFoodScreen() {
   const resetForm = () => {
     setSelectedFoodId(null);
     setCategoryId('');
+    setIsCategoryDropdownOpen(false);
     setName('');
     setDescription('');
     setIngredients('');
@@ -73,6 +75,7 @@ export default function AdminFoodScreen() {
   const handleEdit = (item: FoodItem) => {
     setSelectedFoodId(item.id);
     setCategoryId(item.category_id || '');
+    setIsCategoryDropdownOpen(false);
     setName(item.name);
     setDescription(item.description || '');
     setIngredients(item.ingredients || '');
@@ -199,6 +202,7 @@ export default function AdminFoodScreen() {
 
       if (addAdminFoodCategory.fulfilled.match(result)) {
         setCategoryId(result.payload.id);
+        setIsCategoryDropdownOpen(false);
         setNewCategoryName('');
         setNewCategoryDescription('');
         Alert.alert('Success', 'Food category added successfully.');
@@ -314,25 +318,65 @@ export default function AdminFoodScreen() {
 
         <Text style={styles.label}>Food Category</Text>
 
-        {foodCategories.map((category) => (
+        <View style={styles.categoryPicker}>
           <TouchableOpacity
-            key={category.id}
-            style={[
-              styles.categoryOption,
-              categoryId === category.id && styles.selectedCategory,
-            ]}
-            onPress={() => setCategoryId(category.id)}
+            style={styles.categoryPickerTrigger}
+            onPress={() =>
+              setIsCategoryDropdownOpen((isOpen) => !isOpen)
+            }
+            disabled={foodCategories.length === 0}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: isCategoryDropdownOpen }}
           >
             <Text
               style={[
-                styles.categoryText,
-                categoryId === category.id && styles.selectedCategoryText,
+                styles.categoryPickerValue,
+                !categoryId && styles.categoryPlaceholder,
               ]}
             >
-              {category.name}
+              {foodCategories.find((category) => category.id === categoryId)
+                ?.name ||
+                (foodCategories.length > 0
+                  ? 'Select a food category'
+                  : 'No categories available')}
+            </Text>
+            <Text style={styles.categoryPickerChevron}>
+              {isCategoryDropdownOpen ? '^' : 'v'}
             </Text>
           </TouchableOpacity>
-        ))}
+          {isCategoryDropdownOpen && (
+            <ScrollView
+              style={styles.categoryPickerOptions}
+              nestedScrollEnabled
+              keyboardShouldPersistTaps="handled"
+            >
+              {foodCategories.map((category) => (
+                <TouchableOpacity
+                  key={category.id}
+                  style={[
+                    styles.categoryOption,
+                    categoryId === category.id && styles.selectedCategory,
+                  ]}
+                  onPress={() => {
+                    setCategoryId(category.id);
+                    setIsCategoryDropdownOpen(false);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: categoryId === category.id }}
+                >
+                  <Text
+                    style={[
+                      styles.categoryText,
+                      categoryId === category.id && styles.selectedCategoryText,
+                    ]}
+                  >
+                    {category.name}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          )}
+        </View>
 
         <Text style={styles.label}>Food Name</Text>
         <TextInput
@@ -564,12 +608,44 @@ const styles = StyleSheet.create({
     minHeight: 80,
     textAlignVertical: 'top',
   },
-  categoryOption: {
-    padding: 12,
+  categoryPicker: {
+    marginBottom: 4,
+  },
+  categoryPickerTrigger: {
+    minHeight: 46,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 12,
     borderWidth: 1,
     borderColor: '#DDDDDD',
     borderRadius: 8,
-    marginBottom: 8,
+    backgroundColor: '#FFFFFF',
+  },
+  categoryPickerValue: {
+    color: '#333333',
+    fontSize: 15,
+  },
+  categoryPlaceholder: {
+    color: '#777777',
+  },
+  categoryPickerChevron: {
+    color: '#666666',
+    fontSize: 14,
+    marginLeft: 12,
+  },
+  categoryPickerOptions: {
+    maxHeight: 200,
+    marginTop: 4,
+    borderWidth: 1,
+    borderColor: '#DDDDDD',
+    borderRadius: 8,
+    backgroundColor: '#FFFFFF',
+  },
+  categoryOption: {
+    padding: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#EEEEEE',
   },
   selectedCategory: {
     backgroundColor: '#251A16',

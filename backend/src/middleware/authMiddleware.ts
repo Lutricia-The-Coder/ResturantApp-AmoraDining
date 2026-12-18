@@ -1,6 +1,7 @@
 
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import pool from "../config/database.js";
 import { AuthTokenPayload } from "../types/authTypes.js";
 
 // Add authenticated user information to Express requests.
@@ -67,11 +68,11 @@ export const authenticateUser = (
 };
 
 // Allow access only to administrators.
-export const authorizeAdmin = (
+export const authorizeAdmin = async (
   req: Request,
   res: Response,
   next: NextFunction
-): void => {
+): Promise<void> => {
   if (!req.user) {
     res.status(401).json({
       success: false,
@@ -80,13 +81,34 @@ export const authorizeAdmin = (
     return;
   }
 
-  if (req.user.role !== "admin") {
-    res.status(403).json({
-      success: false,
-      message: "Access denied. Administrators only.",
-    });
-    return;
-  }
+  try {
+    const result = await pool.query<{ role: AuthTokenPayload["role"] }>(
+      "SELECT role FROM users WHERE id = $1",
+      [req.user.userId]
+    );
 
-  next();
+    const currentUser = result.rows[0];
+    if (!currentUser) {
+      res.status(401).json({
+        success: false,
+        message: "The account for this session no longer exists.",
+      });
+      return;
+    }
+
+    const currentRole = currentUser.role;
+    req.user.role = currentRole;
+
+    if (currentRole !== "admin") {
+      res.status(403).json({
+        success: false,
+        message: "Access denied. Administrators only.",
+      });
+      return;
+    }
+
+    next();
+  } catch (error) {
+    next(error);
+  }
 };

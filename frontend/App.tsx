@@ -19,7 +19,10 @@ import {
 } from 'react-native-safe-area-context';
 
 import { store } from './src/store/store';
-import { restoreSession } from './src/features/auth/authSlice';
+import {
+  fetchProfile,
+  restoreSession,
+} from './src/features/auth/authSlice';
 import { useAppDispatch, useAppSelector } from './src/store/hooks';
 import {
   confirmPayment,
@@ -76,6 +79,8 @@ function AppContent() {
 
   const processedReference = useRef<string | null>(null);
   const reportedNavigationError = useRef(false);
+  const profileRefreshStarted = useRef(false);
+  const [profileReady, setProfileReady] = useState(false);
   const [navigationState, setNavigationState] = useState<
     InitialState | undefined
   >();
@@ -101,7 +106,27 @@ function AppContent() {
   }, [dispatch]);
 
   useEffect(() => {
-    if (isInitializing || navigationStateLoaded) {
+    if (isInitializing) {
+      return;
+    }
+
+    if (!isAuthenticated) {
+      profileRefreshStarted.current = false;
+      setProfileReady(true);
+      return;
+    }
+
+    if (profileRefreshStarted.current) {
+      return;
+    }
+
+    profileRefreshStarted.current = true;
+    setProfileReady(false);
+    void dispatch(fetchProfile()).finally(() => setProfileReady(true));
+  }, [dispatch, isInitializing, isAuthenticated]);
+
+  useEffect(() => {
+    if (isInitializing || !profileReady || navigationStateLoaded) {
       return;
     }
 
@@ -160,7 +185,13 @@ function AppContent() {
     return () => {
       active = false;
     };
-  }, [isInitializing, isAuthenticated, navigationStateLoaded, user?.role]);
+  }, [
+    isInitializing,
+    isAuthenticated,
+    navigationStateLoaded,
+    profileReady,
+    user?.role,
+  ]);
 
   useEffect(() => {
     if (isInitializing || !isAuthenticated) {

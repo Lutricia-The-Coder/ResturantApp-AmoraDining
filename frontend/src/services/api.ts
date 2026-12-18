@@ -15,4 +15,18 @@ const api = axios.create({
   timeout: 15000,
 });
 
+api.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    if (axios.isAxiosError<{ message?: unknown }>(error)) {
+      const message = error.response?.data?.message;
+      if (typeof message === 'string' && message.trim()) {
+        error.message = message;
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
+
 export default api;
