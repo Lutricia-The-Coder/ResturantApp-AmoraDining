@@ -135,7 +135,7 @@ PORT=5000
 DATABASE_URL=your_postgresql_connection_string
 JWT_SECRET=your_private_jwt_secret
 PAYSTACK_SECRET_KEY=your_paystack_test_secret_key
-PAYSTACK_CALLBACK_URL=http://localhost:8081
+PAYSTACK_CALLBACK_URL=http://localhost:8082/
 ```
 
 Replace the example values with your actual credentials.
