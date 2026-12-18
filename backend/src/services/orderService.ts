@@ -317,20 +317,43 @@ export const verifyCustomerPayment = async (
     throw new Error("Payment details could not be verified.");
   }
 
+  
   // Handle a successful payment.
   if (payment.status === "success") {
+    const cardBrand = payment.authorization?.card_type ?? null;
+
+    const cardLastFour =
+      payment.authorization?.last4 &&
+      /^\d{4}$/.test(payment.authorization.last4)
+        ? payment.authorization.last4
+        : null;
+
     const client = await pool.connect();
 
     try {
       await client.query("BEGIN");
 
+      // Save the successful payment and masked card details.
       await client.query(
         `UPDATE orders
          SET payment_status = 'paid',
              order_status = 'confirmed',
+             card_brand = $1,
+             card_last_four = $2,
              updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1 AND user_id = $2`,
-        [order.id, userId]
+         WHERE id = $3 AND user_id = $4`,
+        [cardBrand, cardLastFour, order.id, userId]
+      );
+
+      // Update the customer's saved card display details.
+      // Keep existing details if Paystack does not return card information.
+      await client.query(
+        `UPDATE users
+         SET card_brand = COALESCE($1, card_brand),
+             card_last_four = COALESCE($2, card_last_four),
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $3`,
+        [cardBrand, cardLastFour, userId]
       );
 
       // Clear the customer's cart only after successful payment.

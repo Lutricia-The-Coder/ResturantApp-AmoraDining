@@ -18,9 +18,14 @@ interface PaystackVerifyResponse {
     amount: number;
     currency: string;
     gateway_response: string;
+    channel?: string;
+    authorization?: {
+      card_type: string | null;
+      last4: string | null;
+      reusable: boolean;
+    };
   };
 }
-
 export const initializePaystackPayment = async (
   email: string,
   amount: number,

@@ -123,6 +123,29 @@ const ProfileScreen = () => {
           multiline
         />
 
+        <View style={styles.paymentSection}>
+          <Text style={styles.paymentTitle}>Payment Method</Text>
+
+        {user && user.card_brand && user.card_last_four ? (
+            <>
+              <Text style={styles.paymentText}>
+                {user.card_brand}
+              </Text>
+              <Text style={styles.paymentDetails}>
+                Card ending in **** {user.card_last_four}
+              </Text>
+              <Text style={styles.paymentHint}>
+                You can select or change your card securely during checkout.
+              </Text>
+            </>
+          ) : (
+            <Text style={styles.paymentHint}>
+              No payment card has been saved yet. Your card details will be
+              processed securely through Paystack during checkout.
+            </Text>
+          )}
+        </View>
+
         {profileError ? (
           <Text style={styles.errorText}>{profileError}</Text>
         ) : null}
@@ -216,6 +239,36 @@ const styles = StyleSheet.create({
   successText: {
     color: '#2E7D32',
     marginBottom: 12,
+  },
+    paymentSection: {
+    borderWidth: 1,
+    borderColor: '#DDDDDD',
+    borderRadius: 8,
+    padding: 16,
+    marginBottom: 20,
+    backgroundColor: '#FAF7F5',
+  },
+  paymentTitle: {
+    fontSize: 17,
+    fontWeight: 'bold',
+    color: '#2C1810',
+    marginBottom: 10,
+  },
+  paymentText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#2C1810',
+    marginBottom: 5,
+  },
+  paymentDetails: {
+    fontSize: 14,
+    color: '#555555',
+    marginBottom: 8,
+  },
+  paymentHint: {
+    fontSize: 13,
+    color: '#777777',
+    lineHeight: 19,
   },
 });
 

@@ -1,5 +1,5 @@
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -19,7 +19,10 @@ import {
 import type { CartItem } from '../features/cart/cartTypes';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/RootNavigator';
-
+import {
+  fetchFoodCustomizations,
+  fetchOptionalIngredients,
+} from '../features/menu/menuService';
 type CartScreenProps = NativeStackScreenProps<
   RootStackParamList,
   'Cart'
@@ -27,7 +30,9 @@ type CartScreenProps = NativeStackScreenProps<
 
 export default function CartScreen({ navigation }: CartScreenProps) {
   const dispatch = useAppDispatch();
-
+const [customizationLabels, setCustomizationLabels] = useState<
+  Record<string, string[]>
+>({});
   const { cart, isLoading, error } = useAppSelector(
     (state) => state.cart
   );
@@ -36,6 +41,70 @@ export default function CartScreen({ navigation }: CartScreenProps) {
     dispatch(loadCart());
   }, [dispatch]);
 
+  useEffect(() => {
+  if (!cart?.items.length) {
+    setCustomizationLabels({});
+    return;
+  }
+
+  const loadCustomizationLabels = async () => {
+    const labels: Record<string, string[]> = {};
+
+    await Promise.all(
+      cart.items.map(async (item) => {
+        const optionIds = item.customizations?.optionIds;
+        const removedIngredientIds =
+          item.customizations?.removedIngredientIds;
+
+        const selectedOptionIds = Array.isArray(optionIds)
+          ? optionIds.filter(
+              (id): id is string => typeof id === 'string'
+            )
+          : [];
+
+        const removedIds = Array.isArray(removedIngredientIds)
+          ? removedIngredientIds.filter(
+              (id): id is string => typeof id === 'string'
+            )
+          : [];
+
+        try {
+          const [options, ingredients] = await Promise.all([
+            fetchFoodCustomizations(item.food_item_id),
+            fetchOptionalIngredients(item.food_item_id),
+          ]);
+
+          const selectedOptions = options
+            .filter((option) => selectedOptionIds.includes(option.id))
+            .map(
+              (option) =>
+                `${option.option_type}: ${option.name} (+R${Number(
+                  option.additional_price
+                ).toFixed(2)})`
+            );
+
+          const removedIngredients = ingredients
+            .filter((ingredient) => removedIds.includes(ingredient.id))
+            .map((ingredient) => `Removed: ${ingredient.name}`);
+
+          labels[item.id] = [
+            ...selectedOptions,
+            ...removedIngredients,
+          ];
+        } catch (error) {
+          console.error(
+            'Could not load cart item customizations:',
+            error
+          );
+        }
+      })
+    );
+
+    setCustomizationLabels(labels);
+  };
+
+  loadCustomizationLabels();
+}, [cart]);
   const handleQuantityChange = (item: CartItem, change: number) => {
     const newQuantity = item.quantity + change;
 
@@ -78,7 +147,18 @@ export default function CartScreen({ navigation }: CartScreenProps) {
         <Text style={styles.price}>
           R{Number(item.unit_price).toFixed(2)}
         </Text>
-
+{customizationLabels[item.id]?.length > 0 && (
+  <View style={styles.customizationDetails}>
+    {customizationLabels[item.id].map((label, index) => (
+      <Text
+        key={`${item.id}-customization-${index}`}
+        style={styles.customizationText}
+      >
+        {label}
+      </Text>
+    ))}
+  </View>
+)}
         <View style={styles.quantityRow}>
           <Pressable
             style={styles.quantityButton}
@@ -298,5 +378,14 @@ checkoutButtonText: {
   color: '#FFFFFF',
   fontWeight: 'bold',
   fontSize: 16,
+},
+customizationDetails: {
+  marginTop: 8,
+  marginBottom: 4,
+},
+customizationText: {
+  fontSize: 13,
+  color: '#6D5148',
+  marginBottom: 3,
 },
 });

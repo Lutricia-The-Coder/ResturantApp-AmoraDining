@@ -43,3 +43,31 @@ export interface MenuState {
   isLoading: boolean;
   error: string | null;
 }
+
+export interface FoodCustomizationOption {
+  id: string;
+  food_item_id: string;
+  name: string;
+  description: string | null;
+  option_type: 'side' | 'drink' | 'extra';
+  additional_price: number | string;
+  is_available: boolean;
+  created_at: string;
+}
+
+export interface OptionalIngredient {
+  id: string;
+  food_item_id: string;
+  name: string;
+  created_at: string;
+}
+
+export interface CustomizationOptionsResponse {
+  success: boolean;
+  options: FoodCustomizationOption[];
+}
+
+export interface OptionalIngredientsResponse {
+  success: boolean;
+  ingredients: OptionalIngredient[];
+}

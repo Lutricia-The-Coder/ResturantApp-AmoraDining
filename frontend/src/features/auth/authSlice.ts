@@ -12,8 +12,9 @@ import {
   fetchProfile as fetchProfileService,
   updateProfile as updateProfileService,
 } from './profileService';
-
-import type { UpdateProfileInput } from './profileService';
+import type {
+  UpdateProfileInput,
+} from './profileService';
 import {
   saveSession,
   getSession,
@@ -126,6 +127,7 @@ export const updateProfile = createAsyncThunk(
     }
   }
 );
+
 const authSlice = createSlice({
   name: 'auth',
   initialState,
@@ -162,6 +164,7 @@ const authSlice = createSlice({
         state.profileLoading = false;
         state.profileError = action.payload as string;
       })
+  
       .addCase(register.pending, (state) => {
         state.isLoading = true;
         state.error = null;

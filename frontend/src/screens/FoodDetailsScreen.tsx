@@ -1,5 +1,5 @@
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -16,6 +16,14 @@ import {
   loadFoodItemById,
   clearSelectedFoodItem,
 } from '../features/menu/menuSlice';
+import {
+  fetchFoodCustomizations,
+  fetchOptionalIngredients,
+} from '../features/menu/menuService';
+import type {
+  FoodCustomizationOption,
+  OptionalIngredient,
+} from '../features/menu/menuTypes';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { addCartItem } from '../features/cart/cartSlice';
@@ -25,12 +33,27 @@ type Props = NativeStackScreenProps<RootStackParamList, 'FoodDetails'>;
 export default function FoodDetailsScreen({ route, navigation }: Props) {
   const dispatch = useAppDispatch();
   const { foodItemId } = route.params;
-const { isAuthenticated } = useAppSelector(
-  (state) => state.auth
-);
+
+  const { isAuthenticated } = useAppSelector((state) => state.auth);
   const { selectedFoodItem, isLoading, error } = useAppSelector(
     (state) => state.menu
   );
+
+  const [options, setOptions] = useState<FoodCustomizationOption[]>([]);
+  const [optionalIngredients, setOptionalIngredients] = useState<
+    OptionalIngredient[]
+  >([]);
+
+  const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
+  const [removedIngredientIds, setRemovedIngredientIds] = useState<string[]>([]);
+  const [quantity, setQuantity] = useState(1);
+
+  const [customizationLoading, setCustomizationLoading] = useState(true);
+  const [customizationError, setCustomizationError] = useState<string | null>(
+    null
+  );
+
+  const [addingToCart, setAddingToCart] = useState(false);
 
   useEffect(() => {
     dispatch(loadFoodItemById(foodItemId));
@@ -40,27 +63,113 @@ const { isAuthenticated } = useAppSelector(
     };
   }, [dispatch, foodItemId]);
 
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadCustomizations = async () => {
+      setCustomizationLoading(true);
+      setCustomizationError(null);
+      setOptions([]);
+      setOptionalIngredients([]);
+      setSelectedOptionIds([]);
+      setRemovedIngredientIds([]);
+      setQuantity(1);
+
+      try {
+        const [loadedOptions, loadedIngredients] = await Promise.all([
+          fetchFoodCustomizations(foodItemId),
+          fetchOptionalIngredients(foodItemId),
+        ]);
+
+        if (isMounted) {
+          setOptions(loadedOptions);
+          setOptionalIngredients(loadedIngredients);
+        }
+      } catch {
+        if (isMounted) {
+          setCustomizationError(
+            'Unable to load food customization options.'
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setCustomizationLoading(false);
+        }
+      }
+    };
+
+    loadCustomizations();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [foodItemId]);
+
+  const toggleOption = (optionId: string) => {
+    setSelectedOptionIds((currentIds) =>
+      currentIds.includes(optionId)
+        ? currentIds.filter((id) => id !== optionId)
+        : [...currentIds, optionId]
+    );
+  };
+
+  const toggleRemovedIngredient = (ingredientId: string) => {
+    setRemovedIngredientIds((currentIds) =>
+      currentIds.includes(ingredientId)
+        ? currentIds.filter((id) => id !== ingredientId)
+        : [...currentIds, ingredientId]
+    );
+  };
+
+  const selectedOptionsPrice = options
+    .filter((option) => selectedOptionIds.includes(option.id))
+    .reduce(
+      (total, option) => total + Number(option.additional_price),
+      0
+    );
+
+  const unitPrice =
+    Number(selectedFoodItem?.price ?? 0) + selectedOptionsPrice;
+
+  const totalPrice = unitPrice * quantity;
+
   const handleAddToCart = async () => {
-  if (!isAuthenticated) {
-    navigation.navigate('Auth');
-    return;
-  }
+    if (!isAuthenticated) {
+      navigation.navigate('Auth');
+      return;
+    }
 
-  try {
-    await dispatch(
-      addCartItem({
-        food_item_id: foodItemId,
-        quantity: 1,
-      })
-    ).unwrap();
+    setAddingToCart(true);
 
-    Alert.alert('Success', 'Item added to your cart.');
-  } catch {
-    Alert.alert('Error', 'Unable to add item to your cart.');
-  }
-};
+    try {
+      await dispatch(
+        addCartItem({
+          food_item_id: foodItemId,
+          quantity,
+          customizations: {
+            optionIds: selectedOptionIds,
+            removedIngredientIds,
+          },
+        })
+      ).unwrap();
 
-  if (isLoading) {
+      Alert.alert('Success', 'Item added to your cart.');
+    } catch {
+      Alert.alert('Error', 'Unable to add item to your cart.');
+    } finally {
+      setAddingToCart(false);
+    }
+  };
+
+  if (isLoading || !selectedFoodItem) {
+    if (error) {
+      return (
+        <View style={styles.centerContainer}>
+          <Text style={styles.errorText}>{error}</Text>
+        </View>
+      );
+    }
+
     return (
       <View style={styles.centerContainer}>
         <ActivityIndicator size="large" color="#153D30" />
@@ -68,15 +177,56 @@ const { isAuthenticated } = useAppSelector(
     );
   }
 
-  if (error || !selectedFoodItem) {
+  const renderOptionGroup = (
+    title: string,
+    optionType: 'side' | 'drink' | 'extra'
+  ) => {
+    const groupOptions = options.filter(
+      (option) => option.option_type === optionType
+    );
+
+    if (groupOptions.length === 0) {
+      return null;
+    }
+
     return (
-      <View style={styles.centerContainer}>
-        <Text style={styles.errorText}>
-          {error || 'Food item could not be found.'}
-        </Text>
+      <View>
+        <Text style={styles.sectionHeading}>{title}</Text>
+
+        {groupOptions.map((option) => {
+          const isSelected = selectedOptionIds.includes(option.id);
+
+          return (
+            <Pressable
+              key={option.id}
+              style={[
+                styles.selectionRow,
+                isSelected && styles.selectedRow,
+              ]}
+              onPress={() => toggleOption(option.id)}
+            >
+              <View style={styles.selectionTextContainer}>
+                <Text style={styles.selectionName}>{option.name}</Text>
+                {option.description ? (
+                  <Text style={styles.selectionDescription}>
+                    {option.description}
+                  </Text>
+                ) : null}
+              </View>
+
+              <Text style={styles.optionPrice}>
+                +R{Number(option.additional_price).toFixed(2)}
+              </Text>
+
+              <Text style={styles.selectionIndicator}>
+                {isSelected ? 'Selected' : 'Select'}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
     );
-  }
+  };
 
   return (
     <ScrollView style={styles.container}>
@@ -105,15 +255,101 @@ const { isAuthenticated } = useAppSelector(
 
         <Text style={styles.sectionHeading}>Ingredients</Text>
         <Text style={styles.description}>
-            
           {selectedFoodItem.ingredients || 'No ingredients listed.'}
         </Text>
+
+        <Text style={styles.sectionHeading}>Customize Your Meal</Text>
+
+        {customizationLoading ? (
+          <ActivityIndicator color="#153D30" />
+        ) : customizationError ? (
+          <Text style={styles.errorText}>{customizationError}</Text>
+        ) : (
+          <>
+            {renderOptionGroup('Sides', 'side')}
+            {renderOptionGroup('Drinks', 'drink')}
+            {renderOptionGroup('Extras', 'extra')}
+
+            {optionalIngredients.length > 0 && (
+              <>
+                <Text style={styles.sectionHeading}>
+                  Remove Optional Ingredients
+                </Text>
+
+                {optionalIngredients.map((ingredient) => {
+                  const isRemoved = removedIngredientIds.includes(
+                    ingredient.id
+                  );
+
+                  return (
+                    <Pressable
+                      key={ingredient.id}
+                      style={[
+                        styles.selectionRow,
+                        isRemoved && styles.selectedRow,
+                      ]}
+                      onPress={() =>
+                        toggleRemovedIngredient(ingredient.id)
+                      }
+                    >
+                      <Text style={styles.selectionName}>
+                        {ingredient.name}
+                      </Text>
+
+                      <Text style={styles.selectionIndicator}>
+                        {isRemoved ? 'Will be removed' : 'Keep ingredient'}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </>
+            )}
+          </>
+        )}
+
+        <Text style={styles.sectionHeading}>Quantity</Text>
+
+        <View style={styles.quantityContainer}>
+          <Pressable
+            style={styles.quantityButton}
+            onPress={() => setQuantity((current) => Math.max(1, current - 1))}
+            disabled={quantity <= 1}
+          >
+            <Text style={styles.quantityButtonText}>-</Text>
+          </Pressable>
+
+          <Text style={styles.quantityText}>{quantity}</Text>
+
+          <Pressable
+            style={styles.quantityButton}
+            onPress={() => setQuantity((current) => current + 1)}
+          >
+            <Text style={styles.quantityButtonText}>+</Text>
+          </Pressable>
+        </View>
+
+        <View style={styles.totalContainer}>
+          <Text style={styles.totalLabel}>Total</Text>
+          <Text style={styles.totalPrice}>
+            R{totalPrice.toFixed(2)}
+          </Text>
+        </View>
+
         <Pressable
-  style={styles.addToCartButton}
-  onPress={handleAddToCart}
->
-  <Text style={styles.addToCartButtonText}>Add to Cart</Text>
-</Pressable>
+          style={[
+            styles.addToCartButton,
+            (addingToCart || customizationLoading || !!customizationError) &&
+              styles.disabledButton,
+          ]}
+          onPress={handleAddToCart}
+          disabled={
+            addingToCart || customizationLoading || !!customizationError
+          }
+        >
+          <Text style={styles.addToCartButtonText}>
+            {addingToCart ? 'Adding to Cart...' : 'Add to Cart'}
+          </Text>
+        </Pressable>
       </View>
     </ScrollView>
   );
@@ -164,28 +400,112 @@ const styles = StyleSheet.create({
     fontSize: 19,
     fontWeight: 'bold',
     color: '#153D30',
-    marginTop: 15,
-    marginBottom: 8,
+    marginTop: 20,
+    marginBottom: 10,
   },
   description: {
     fontSize: 16,
     color: '#666666',
     lineHeight: 24,
   },
+  selectionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#D8E0DA',
+    borderRadius: 10,
+    marginBottom: 10,
+    gap: 10,
+  },
+  selectedRow: {
+    borderColor: '#153D30',
+    backgroundColor: '#EDF3EF',
+  },
+  selectionTextContainer: {
+    flex: 1,
+  },
+  selectionName: {
+    fontSize: 15,
+    color: '#333333',
+    fontWeight: '600',
+  },
+  selectionDescription: {
+    fontSize: 13,
+    color: '#666666',
+    marginTop: 4,
+  },
+  optionPrice: {
+    color: '#153D30',
+    fontWeight: '600',
+  },
+  selectionIndicator: {
+    color: '#153D30',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  quantityContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 20,
+    marginTop: 5,
+  },
+  quantityButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 8,
+    backgroundColor: '#153D30',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quantityButtonText: {
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontWeight: 'bold',
+  },
+  quantityText: {
+    fontSize: 18,
+    color: '#333333',
+    fontWeight: 'bold',
+  },
+  totalContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 25,
+    paddingVertical: 15,
+    borderTopWidth: 1,
+    borderTopColor: '#D8E0DA',
+  },
+  totalLabel: {
+    fontSize: 18,
+    color: '#333333',
+    fontWeight: 'bold',
+  },
+  totalPrice: {
+    fontSize: 22,
+    color: '#153D30',
+    fontWeight: 'bold',
+  },
   errorText: {
     color: '#B00020',
     textAlign: 'center',
   },
   addToCartButton: {
-  backgroundColor: '#153D30',
-  padding: 16,
-  borderRadius: 10,
-  alignItems: 'center',
-  marginTop: 30,
-},
-addToCartButtonText: {
-  color: '#FFFFFF',
-  fontSize: 16,
-  fontWeight: 'bold',
-},
+    backgroundColor: '#153D30',
+    padding: 16,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginTop: 20,
+    marginBottom: 20,
+  },
+  disabledButton: {
+    opacity: 0.5,
+  },
+  addToCartButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
 });

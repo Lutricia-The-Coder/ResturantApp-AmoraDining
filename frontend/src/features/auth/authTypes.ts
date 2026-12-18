@@ -21,6 +21,8 @@ export interface AuthUser {
   contact_number: string;
   address: string;
   role: 'customer' | 'admin';
+  card_brand?: string | null;
+  card_last_four?: string | null;
 }
 
 export interface AuthResponse {

@@ -4,6 +4,10 @@ import type {
   CategoriesResponse,
   FoodItemsResponse,
   FoodItemResponse,
+  FoodCustomizationOption,
+OptionalIngredient,
+CustomizationOptionsResponse,
+OptionalIngredientsResponse,
 } from './menuTypes';
 
 // Retrieve all food categories.
@@ -34,4 +38,24 @@ export const fetchFoodItemById = async (foodItemId: string) => {
   );
 
   return response.data.foodItem;
+};
+
+export const fetchFoodCustomizations = async (
+  foodItemId: string
+): Promise<FoodCustomizationOption[]> => {
+  const response = await api.get<CustomizationOptionsResponse>(
+    `/customizations/${foodItemId}/options`
+  );
+
+  return response.data.options;
+};
+
+export const fetchOptionalIngredients = async (
+  foodItemId: string
+): Promise<OptionalIngredient[]> => {
+  const response = await api.get<OptionalIngredientsResponse>(
+    `/customizations/${foodItemId}/ingredients`
+  );
+
+  return response.data.ingredients;
 };
