@@ -10,17 +10,8 @@
     "ios": {
       "supportsTablet": true
     },
-"android": {
-  "package": "com.amoradining.app",
-  "adaptiveIcon": {
-    "backgroundColor": "#E6F4FE",
-    "foregroundImage": "./assets/android-icon-foreground.png",
-    "backgroundImage": "./assets/android-icon-background.png",
-    "monochromeImage": "./assets/android-icon-monochrome.png"
-  },
-  "predictiveBackGestureEnabled": false
-},
-      
+    "android": {
+      "package": "com.amoradining.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -29,11 +20,23 @@
       },
       "predictiveBackGestureEnabled": false
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
+    "adaptiveIcon": {
+      "backgroundColor": "#E6F4FE",
+      "foregroundImage": "./assets/android-icon-foreground.png",
+      "backgroundImage": "./assets/android-icon-background.png",
+      "monochromeImage": "./assets/android-icon-monochrome.png"
     },
-    "plugins": [
-      "expo-secure-store"
-    ]
-  }
-
+    "predictiveBackGestureEnabled": false,
+    "extra": {
+      "eas": {
+        "projectId": "96baf23d-c085-44dc-a64f-7cd9e0fe308a"
+      }
+    }
+  },
+  "web": {
+    "favicon": "./assets/favicon.png"
+  },
+  "plugins": [
+    "expo-secure-store"
+  ]
+}
