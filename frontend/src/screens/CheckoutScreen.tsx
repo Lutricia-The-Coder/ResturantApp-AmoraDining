@@ -15,6 +15,7 @@ import {
 
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { startCheckout } from '../features/orders/orderSlice';
+import ScreenHeader from '../components/ScreenHeader';
 
 export default function CheckoutScreen() {
   const dispatch = useAppDispatch();
@@ -80,14 +81,19 @@ export default function CheckoutScreen() {
 
   if (!cart || cart.items.length === 0) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.emptyText}>Your cart is empty.</Text>
+      <View style={styles.screen}>
+        <ScreenHeader />
+        <View style={styles.centered}>
+          <Text style={styles.emptyText}>Your cart is empty.</Text>
+        </View>
       </View>
     );
   }
 
   return (
-    <ScrollView style={styles.container}>
+    <View style={styles.screen}>
+      <ScreenHeader />
+      <ScrollView style={styles.container}>
       <Text style={styles.title}>Checkout</Text>
 
       <Text style={styles.sectionTitle}>Delivery Address</Text>
@@ -144,26 +150,31 @@ export default function CheckoutScreen() {
           </Text>
         )}
       </Pressable>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: '#FBF9F6',
+  },
   container: {
     flex: 1,
-    backgroundColor: '#FFF9F5',
+    backgroundColor: '#FBF9F6',
     padding: 20,
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#40251F',
+    color: '#251A16',
     marginBottom: 24,
   },
   sectionTitle: {
     fontSize: 19,
     fontWeight: 'bold',
-    color: '#40251F',
+    color: '#251A16',
     marginBottom: 12,
     marginTop: 16,
   },
@@ -175,7 +186,7 @@ const styles = StyleSheet.create({
     padding: 14,
     minHeight: 90,
     fontSize: 15,
-    color: '#40251F',
+    color: '#251A16',
   },
   orderItem: {
     flexDirection: 'row',
@@ -192,7 +203,7 @@ const styles = StyleSheet.create({
   foodName: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#40251F',
+    color: '#251A16',
   },
   quantity: {
     fontSize: 14,
@@ -202,7 +213,7 @@ const styles = StyleSheet.create({
   itemPrice: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#7B3F35',
+    color: '#C54812',
   },
   totalContainer: {
     borderTopWidth: 1,
@@ -217,7 +228,7 @@ const styles = StyleSheet.create({
   total: {
     fontSize: 25,
     fontWeight: 'bold',
-    color: '#40251F',
+    color: '#251A16',
     marginTop: 5,
   },
   paymentNote: {
@@ -227,7 +238,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   checkoutButton: {
-    backgroundColor: '#7B3F35',
+    backgroundColor: '#C54812',
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
@@ -249,7 +260,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#FFF9F5',
+    backgroundColor: '#FBF9F6',
     padding: 20,
   },
   emptyText: {

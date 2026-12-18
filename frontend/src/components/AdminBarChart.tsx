@@ -53,7 +53,7 @@ export default function AdminBarChart({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#F0F4F1',
+    backgroundColor: '#F9F6F3',
     padding: 18,
     borderRadius: 12,
     marginBottom: 15,
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#153D30',
+    color: '#251A16',
     marginBottom: 15,
   },
   chartRow: {
@@ -78,20 +78,20 @@ const styles = StyleSheet.create({
   barBackground: {
     flex: 1,
     height: 12,
-    backgroundColor: '#DCE5DF',
+    backgroundColor: '#E8E1DB',
     borderRadius: 6,
     overflow: 'hidden',
   },
   bar: {
     height: 12,
-    backgroundColor: '#153D30',
+    backgroundColor: '#C54812',
     borderRadius: 6,
   },
   value: {
     width: 30,
     textAlign: 'right',
     marginLeft: 8,
-    color: '#153D30',
+    color: '#251A16',
     fontWeight: 'bold',
   },
 });

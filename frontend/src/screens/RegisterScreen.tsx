@@ -15,6 +15,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { register } from '../features/auth/authSlice';
 import type { AuthStackParamList } from '../navigation/AuthNavigator';
+import ScreenHeader from '../components/ScreenHeader';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
@@ -69,7 +70,9 @@ export default function RegisterScreen({ navigation }: Props) {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <View style={styles.screen}>
+      <ScreenHeader />
+      <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.heading}>Create Your Account</Text>
       <Text style={styles.subtitle}>
         Join Amora Dining and enjoy delicious meals.
@@ -159,21 +162,26 @@ export default function RegisterScreen({ navigation }: Props) {
           Already have an account? Log in
         </Text>
       </TouchableOpacity>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: '#FBF9F6',
+  },
   container: {
     flexGrow: 1,
     justifyContent: 'center',
     padding: 24,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FBF9F6',
   },
   heading: {
     fontSize: 27,
     fontWeight: 'bold',
-    color: '#153D30',
+    color: '#251A16',
     textAlign: 'center',
     marginBottom: 8,
   },
@@ -198,7 +206,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   button: {
-    backgroundColor: '#153D30',
+    backgroundColor: '#C54812',
     padding: 16,
     borderRadius: 10,
     alignItems: 'center',
@@ -215,7 +223,7 @@ const styles = StyleSheet.create({
   },
   link: {
     textAlign: 'center',
-    color: '#153D30',
+    color: '#C54812',
     marginTop: 24,
     fontSize: 15,
   },

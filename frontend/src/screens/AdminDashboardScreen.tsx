@@ -17,6 +17,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import AdminBarChart from '../components/AdminBarChart';
+import ScreenHeader from '../components/ScreenHeader';
 
 export default function AdminDashboardScreen() {
   const dispatch = useAppDispatch();
@@ -131,7 +132,9 @@ const revenueData = Array.from({ length: 7 }, (_, index) => {
   );
 
   return (
-  <ScrollView style={styles.container}>
+    <View style={styles.screen}>
+      <ScreenHeader onBrandPress={() => navigation.navigate('Menu')} rightLabel="Admin" />
+      <ScrollView style={styles.container}>
       <Text style={styles.heading}>Admin Dashboard</Text>
       <Text style={styles.subtitle}>Amora Dining Management</Text>
 <TouchableOpacity
@@ -173,7 +176,7 @@ const revenueData = Array.from({ length: 7 }, (_, index) => {
       <Text style={styles.sectionHeading}>Customer Orders</Text>
 
       {isLoading ? (
-        <ActivityIndicator size="large" color="#153D30" />
+        <ActivityIndicator size="large" color="#C54812" />
       ) : error ? (
         <Text style={styles.errorText}>{error}</Text>
       ) : orders.length === 0 ? (
@@ -186,20 +189,25 @@ const revenueData = Array.from({ length: 7 }, (_, index) => {
           contentContainerStyle={styles.orderList}
         />
       )}
-   </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: '#FBF9F6',
+  },
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FBF9F6',
     padding: 20,
   },
   heading: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#153D30',
+    color: '#251A16',
   },
   subtitle: {
     fontSize: 15,
@@ -218,13 +226,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   summaryValue: {
-    color: '#153D30',
+    color: '#251A16',
     fontSize: 24,
     fontWeight: 'bold',
     marginTop: 5,
   },
   sectionHeading: {
-    color: '#153D30',
+    color: '#251A16',
     fontSize: 20,
     fontWeight: 'bold',
     marginTop: 15,
@@ -240,7 +248,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   customerName: {
-    color: '#153D30',
+    color: '#251A16',
     fontSize: 17,
     fontWeight: 'bold',
     marginBottom: 6,
@@ -258,7 +266,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   managementButton: {
-  backgroundColor: '#153D30',
+  backgroundColor: '#C54812',
   padding: 15,
   borderRadius: 10,
   alignItems: 'center',

@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -13,6 +13,8 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useFocusEffect } from '@react-navigation/native';
+import ScreenHeader from '../components/ScreenHeader';
 import {
   loadCategories,
   loadFoodItems,
@@ -43,11 +45,17 @@ export default function MenuScreen({ navigation }: Props) {
     (state) => state.auth
   );
 
-  useEffect(() => {
+  useFocusEffect(
+    useCallback(() => {
     dispatch(loadCategories());
-    dispatch(loadFoodItems());
+    if (selectedCategoryId) {
+      dispatch(loadFoodItemsByCategory(selectedCategoryId));
+    } else {
+      dispatch(loadFoodItems());
+    }
     dispatch(loadRestaurant());
-  }, [dispatch]);
+    }, [dispatch, selectedCategoryId])
+  );
 
   const handleCategoryPress = (categoryId: string | null) => {
     setSelectedCategoryId(categoryId);
@@ -149,38 +157,15 @@ export default function MenuScreen({ navigation }: Props) {
         { paddingHorizontal: horizontalPadding, paddingTop: isNarrow ? 16 : 28 },
       ]}
     >
-      <View style={styles.header}>
-        <View style={styles.brandGroup}>
-          <View
-            style={[
-              styles.brandMark,
-              isNarrow && { width: 44, height: 44, borderRadius: 12, marginRight: 10 },
-            ]}
-          >
-            <Text style={styles.brandMarkText}>A</Text>
-          </View>
-          <Text
-            style={[styles.heading, isNarrow && { fontSize: 20 }]}
-            numberOfLines={1}
-          >
-            {restaurant?.name || 'Amora Dining'}
-          </Text>
-        </View>
-
-        <Pressable
-          style={styles.statusButton}
-          onPress={() =>
+      <ScreenHeader
+        horizontalPadding={0}
+        rightLabel={isAuthenticated && user?.role === 'admin' ? 'Admin' : 'Open'}
+        onStatusPress={() =>
             isAuthenticated
               ? navigation.navigate(user?.role === 'admin' ? 'AdminDashboard' : 'Profile')
               : navigation.navigate('Auth')
           }
-        >
-          <View style={styles.statusDot} />
-          <Text style={styles.statusText}>
-            {isAuthenticated && user?.role === 'admin' ? 'Admin' : 'Open'}
-          </Text>
-        </Pressable>
-      </View>
+      />
 
       <View
         style={[
@@ -282,7 +267,7 @@ export default function MenuScreen({ navigation }: Props) {
 
         {isLoading ? (
           <View style={styles.loadingState}>
-            <ActivityIndicator size="large" color="#153D30" />
+            <ActivityIndicator size="large" color="#C54812" />
           </View>
         ) : error ? (
           <Text style={styles.errorText}>{error}</Text>
@@ -340,57 +325,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 40,
     paddingTop: 28,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 18,
-  },
-  brandGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  brandMark: {
-    width: 54,
-    height: 54,
-    borderRadius: 16,
-    backgroundColor: '#25151A',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 16,
-  },
-  brandMarkText: {
-    color: '#FFFFFF',
-    fontSize: 24,
-    fontWeight: '800',
-  },
-  heading: {
-    fontSize: 26,
-    fontFamily: 'Georgia',
-    fontWeight: '800',
-    color: '#24161A',
-  },
-  statusButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#7ED4A7',
-    backgroundColor: '#FFFFFF',
-    paddingVertical: 9,
-    paddingHorizontal: 14,
-    borderRadius: 20,
-  },
-  statusDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#21C57A',
-    marginRight: 8,
-  },
-  statusText: {
-    color: '#2D7861',
-    fontWeight: '600',
   },
   hero: {
     height: 270,

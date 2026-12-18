@@ -20,6 +20,7 @@ import {
   emptyCart,
 } from '../features/cart/cartSlice';
 import { loadRestaurant } from '../features/admin/adminSlice';
+import ScreenHeader from '../components/ScreenHeader';
 import type { CartItem } from '../features/cart/cartTypes';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/RootNavigator';
@@ -42,7 +43,6 @@ const [customizationLabels, setCustomizationLabels] = useState<
   const { cart, isLoading, error } = useAppSelector(
     (state) => state.cart
   );
-  const { restaurant } = useAppSelector((state) => state.admin);
 
   useEffect(() => {
     dispatch(loadCart());
@@ -264,7 +264,7 @@ const [customizationLabels, setCustomizationLabels] = useState<
   if (isLoading && !cart) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator size="large" color="#7B3F35" />
+        <ActivityIndicator size="large" color="#C54812" />
         <Text>Loading your cart...</Text>
       </View>
     );
@@ -281,34 +281,7 @@ const [customizationLabels, setCustomizationLabels] = useState<
   if (!cart || cart.items.length === 0) {
     return (
       <View style={styles.emptyContainer}>
-        <View
-          style={[
-            styles.emptyHeader,
-            isNarrow
-              ? { paddingHorizontal: 16 }
-              : { paddingHorizontal: 40 },
-          ]}
-        >
-          <View style={styles.brandGroup}>
-            <View style={styles.emptyBrandMark}>
-              <Text style={styles.emptyBrandMarkText}>A</Text>
-            </View>
-            <Text
-              style={[
-                styles.emptyBrandName,
-                isNarrow && { fontSize: 20 },
-              ]}
-              numberOfLines={1}
-            >
-              {restaurant?.name || 'Amora Dining'}
-            </Text>
-          </View>
-
-          <View style={styles.statusButton}>
-            <View style={styles.statusDot} />
-            <Text style={styles.statusText}>Open</Text>
-          </View>
-        </View>
+        <ScreenHeader onBrandPress={() => navigation.navigate('Menu')} />
 
         <View style={styles.emptyState}>
           <View style={styles.emptyBagIcon}>
@@ -370,94 +343,48 @@ const [customizationLabels, setCustomizationLabels] = useState<
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>My Cart</Text>
-      <FlatList
-        data={cart.items}
-        keyExtractor={(item) => item.id}
-        renderItem={renderCartItem}
-        contentContainerStyle={styles.listContent}
-      />
+    <View style={styles.screen}>
+      <ScreenHeader onBrandPress={() => navigation.navigate('Menu')} />
+      <View style={styles.container}>
+        <Text style={styles.title}>My Cart</Text>
+        <FlatList
+          data={cart.items}
+          keyExtractor={(item) => item.id}
+          renderItem={renderCartItem}
+          contentContainerStyle={styles.listContent}
+        />
 
-      <View style={styles.summary}>
-        <Text style={styles.total}>
-          Total: R{Number(cart.total_amount).toFixed(2)}
-        </Text>
+        <View style={styles.summary}>
+          <Text style={styles.total}>
+            Total: R{Number(cart.total_amount).toFixed(2)}
+          </Text>
 
-        <Pressable
-          style={styles.clearButton}
-          onPress={handleClearCart}
-        >
-          <Text style={styles.clearButtonText}>Clear Cart</Text>
-        </Pressable>
-        <Pressable
-          style={styles.checkoutButton}
-          onPress={() => navigation.navigate('Checkout')}
-        >
-          <Text style={styles.checkoutButtonText}>Proceed to Checkout</Text>
-        </Pressable>
+          <Pressable
+            style={styles.clearButton}
+            onPress={handleClearCart}
+          >
+            <Text style={styles.clearButtonText}>Clear Cart</Text>
+          </Pressable>
+          <Pressable
+            style={styles.checkoutButton}
+            onPress={() => navigation.navigate('Checkout')}
+          >
+            <Text style={styles.checkoutButtonText}>Proceed to Checkout</Text>
+          </Pressable>
+        </View>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: '#FBF9F6',
+  },
   emptyContainer: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-  },
-  emptyHeader: {
-    height: 96,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E8E8E8',
-  },
-  brandGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  emptyBrandMark: {
-    width: 54,
-    height: 54,
-    borderRadius: 16,
-    backgroundColor: '#25151A',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 16,
-  },
-  emptyBrandMarkText: {
-    color: '#FFFFFF',
-    fontFamily: 'Georgia',
-    fontSize: 24,
-    fontWeight: '800',
-  },
-  emptyBrandName: {
-    color: '#24161A',
-    fontFamily: 'Georgia',
-    fontSize: 26,
-    fontWeight: '800',
-  },
-  statusButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#7ED4A7',
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-  },
-  statusDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#21C57A',
-    marginRight: 8,
-  },
-  statusText: {
-    color: '#2D7861',
-    fontWeight: '600',
   },
   emptyState: {
     flex: 1,
@@ -546,13 +473,13 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: '#FFF9F5',
+    backgroundColor: '#FBF9F6',
     padding: 20,
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#40251F',
+    color: '#251A16',
     marginBottom: 20,
   },
   listContent: {
@@ -589,11 +516,11 @@ const styles = StyleSheet.create({
   foodName: {
     fontSize: 17,
     fontWeight: 'bold',
-    color: '#40251F',
+    color: '#251A16',
   },
   price: {
     fontSize: 14,
-    color: '#7B3F35',
+    color: '#C54812',
     marginTop: 5,
   },
   quantityRow: {
@@ -611,7 +538,7 @@ const styles = StyleSheet.create({
   },
   quantityButtonText: {
     fontSize: 20,
-    color: '#40251F',
+    color: '#251A16',
   },
   quantity: {
     marginHorizontal: 14,
@@ -621,7 +548,7 @@ const styles = StyleSheet.create({
   subtotal: {
     marginTop: 8,
     fontWeight: '600',
-    color: '#40251F',
+    color: '#251A16',
   },
   removeButton: {
     color: '#B33A3A',
@@ -636,11 +563,11 @@ const styles = StyleSheet.create({
   total: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#40251F',
+    color: '#251A16',
     marginBottom: 14,
   },
   clearButton: {
-    backgroundColor: '#7B3F35',
+    backgroundColor: '#C54812',
     padding: 14,
     borderRadius: 8,
     alignItems: 'center',
@@ -665,7 +592,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   checkoutButton: {
-  backgroundColor: '#40251F',
+  backgroundColor: '#C54812',
   padding: 14,
   borderRadius: 8,
   alignItems: 'center',
@@ -686,7 +613,7 @@ customizationText: {
   marginBottom: 3,
 },
   editButton: {
-    color: '#153D30',
+    color: '#C54812',
     marginTop: 10,
     fontWeight: 'bold',
   },

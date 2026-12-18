@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Image,
   Platform,
   ScrollView,
   StyleSheet,
@@ -24,6 +25,7 @@ import {
 } from '../features/admin/adminSlice';
 
 import type { FoodItem } from '../features/menu/menuTypes';
+import ScreenHeader from '../components/ScreenHeader';
 
 export default function AdminFoodScreen() {
   const dispatch = useAppDispatch();
@@ -48,6 +50,7 @@ export default function AdminFoodScreen() {
   const [ingredients, setIngredients] = useState('');
   const [price, setPrice] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [imagePreviewError, setImagePreviewError] = useState(false);
   const [isAvailable, setIsAvailable] = useState(true);
 
   useEffect(() => {
@@ -75,6 +78,7 @@ export default function AdminFoodScreen() {
     setIngredients(item.ingredients || '');
     setPrice(String(item.price));
     setImageUrl(item.image_url || '');
+    setImagePreviewError(false);
     setIsAvailable(item.is_available);
   };
 
@@ -89,6 +93,17 @@ export default function AdminFoodScreen() {
 
     if (!price.trim() || !Number.isFinite(Number(price)) || Number(price) <= 0) {
       Alert.alert('Validation', 'Enter a valid food price.');
+      return;
+    }
+
+    if (
+      imageUrl.trim() &&
+      !/^https?:\/\/\S+$/i.test(imageUrl.trim())
+    ) {
+      Alert.alert(
+        'Invalid image URL',
+        'Use a publicly accessible image URL beginning with http:// or https://.'
+      );
       return;
     }
 
@@ -212,8 +227,7 @@ export default function AdminFoodScreen() {
     );
   };
 
-
-const handleDelete = async (foodItemId: string) => {
+  const handleDelete = async (foodItemId: string) => {
   const deleteItem = async () => {
     const result = await dispatch(removeAdminFoodItem(foodItemId));
 
@@ -224,8 +238,7 @@ const handleDelete = async (foodItemId: string) => {
 
       Alert.alert('Success', 'Food item deleted successfully.');
     }
-  };
-
+    };
   if (Platform.OS === 'web') {
     if (window.confirm('Are you sure you want to delete this food item?')) {
       await deleteItem();
@@ -251,10 +264,12 @@ const handleDelete = async (foodItemId: string) => {
 
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-    >
+    <View style={styles.screen}>
+      <ScreenHeader rightLabel="Admin" />
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}
+      >
       <Text style={styles.heading}>Food Management</Text>
       <Text style={styles.subtitle}>
         Add, update and remove food items from your restaurant menu.
@@ -354,14 +369,31 @@ const handleDelete = async (foodItemId: string) => {
           keyboardType="decimal-pad"
         />
 
-        <Text style={styles.label}>Image URL</Text>
+        <Text style={styles.label}>Image URL (saved with this menu item)</Text>
         <TextInput
           style={styles.input}
           value={imageUrl}
-          onChangeText={setImageUrl}
-          placeholder="Food image URL"
+          onChangeText={(value) => {
+            setImageUrl(value);
+            setImagePreviewError(false);
+          }}
+          placeholder="https://example.com/food-image.jpg"
           autoCapitalize="none"
+          keyboardType="url"
         />
+        {imageUrl.trim() && !imagePreviewError ? (
+          <Image
+            source={{ uri: imageUrl.trim() }}
+            style={styles.imagePreview}
+            resizeMode="cover"
+            onError={() => setImagePreviewError(true)}
+          />
+        ) : null}
+        {imagePreviewError ? (
+          <Text style={styles.errorText}>
+            Image preview unavailable. Check that the URL is public and points to an image.
+          </Text>
+        ) : null}
 
         {selectedFoodId && (
           <TouchableOpacity
@@ -412,6 +444,13 @@ const handleDelete = async (foodItemId: string) => {
       ) : (
         foodItems.map((item) => (
           <View key={item.id} style={styles.foodCard}>
+            {item.image_url ? (
+              <Image
+                source={{ uri: item.image_url }}
+                style={styles.foodCardImage}
+                resizeMode="cover"
+              />
+            ) : null}
             <Text style={styles.foodName}>{item.name}</Text>
             <Text style={styles.foodStatus}>
               Category: {foodCategories.find((category) => category.id === item.category_id)?.name || 'Uncategorized'}
@@ -444,14 +483,19 @@ const handleDelete = async (foodItemId: string) => {
           </View>
         ))
       )}
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: '#FBF9F6',
+  },
   container: {
     flex: 1,
-    backgroundColor: '#F7F8F6',
+    backgroundColor: '#FBF9F6',
   },
   content: {
     padding: 20,
@@ -465,7 +509,7 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 25,
     fontWeight: 'bold',
-    color: '#153D30',
+    color: '#251A16',
     marginBottom: 8,
   },
   subtitle: {
@@ -491,7 +535,7 @@ const styles = StyleSheet.create({
   formHeading: {
     fontSize: 19,
     fontWeight: 'bold',
-    color: '#153D30',
+    color: '#251A16',
     marginBottom: 12,
   },
   label: {
@@ -509,6 +553,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#222222',
   },
+  imagePreview: {
+    width: '100%',
+    height: 170,
+    borderRadius: 10,
+    marginTop: 10,
+    backgroundColor: '#EEE8E2',
+  },
   multiline: {
     minHeight: 80,
     textAlignVertical: 'top',
@@ -521,8 +572,8 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   selectedCategory: {
-    backgroundColor: '#153D30',
-    borderColor: '#153D30',
+    backgroundColor: '#251A16',
+    borderColor: '#251A16',
   },
   categoryText: {
     color: '#333333',
@@ -538,17 +589,17 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   availableButton: {
-    backgroundColor: '#E2F1E8',
+    backgroundColor: '#E9F5EF',
   },
   unavailableButton: {
     backgroundColor: '#FCE8E8',
   },
   availabilityText: {
     fontWeight: 'bold',
-    color: '#153D30',
+    color: '#24765D',
   },
   button: {
-    backgroundColor: '#153D30',
+    backgroundColor: '#C54812',
     padding: 15,
     borderRadius: 8,
     alignItems: 'center',
@@ -574,7 +625,7 @@ const styles = StyleSheet.create({
   listHeading: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#153D30',
+    color: '#251A16',
     marginBottom: 14,
   },
   foodCard: {
@@ -583,10 +634,17 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginBottom: 12,
   },
+  foodCardImage: {
+    width: '100%',
+    height: 150,
+    borderRadius: 9,
+    marginBottom: 12,
+    backgroundColor: '#EEE8E2',
+  },
   foodName: {
     fontSize: 17,
     fontWeight: 'bold',
-    color: '#153D30',
+    color: '#251A16',
   },
   foodDescription: {
     fontSize: 14,
@@ -609,7 +667,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   editButton: {
-    backgroundColor: '#153D30',
+    backgroundColor: '#251A16',
     padding: 10,
     borderRadius: 6,
     marginRight: 10,

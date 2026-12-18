@@ -13,6 +13,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { login } from '../features/auth/authSlice';
 import type { AuthStackParamList } from '../navigation/AuthNavigator';
+import ScreenHeader from '../components/ScreenHeader';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
@@ -41,9 +42,11 @@ export default function LoginScreen({ navigation }: Props) {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.heading}>Welcome to Amora Dining</Text>
-      <Text style={styles.subtitle}>Sign in to continue</Text>
+    <View style={styles.screen}>
+      <ScreenHeader />
+      <View style={styles.container}>
+        <Text style={styles.heading}>Welcome to Amora Dining</Text>
+        <Text style={styles.subtitle}>Sign in to continue</Text>
 
       <TextInput
         style={styles.input}
@@ -81,21 +84,26 @@ export default function LoginScreen({ navigation }: Props) {
           Don't have an account? Register
         </Text>
       </TouchableOpacity>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: '#FBF9F6',
+  },
   container: {
     flex: 1,
     justifyContent: 'center',
     padding: 24,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FBF9F6',
   },
   heading: {
     fontSize: 27,
     fontWeight: 'bold',
-    color: '#153D30',
+    color: '#251A16',
     textAlign: 'center',
     marginBottom: 8,
   },
@@ -114,7 +122,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   button: {
-    backgroundColor: '#153D30',
+    backgroundColor: '#C54812',
     padding: 16,
     borderRadius: 10,
     alignItems: 'center',
@@ -131,7 +139,7 @@ const styles = StyleSheet.create({
   },
   link: {
     textAlign: 'center',
-    color: '#153D30',
+    color: '#C54812',
     marginTop: 24,
     fontSize: 15,
   },

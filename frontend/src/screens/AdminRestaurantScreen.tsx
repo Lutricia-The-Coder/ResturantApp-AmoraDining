@@ -16,6 +16,7 @@ import {
   loadRestaurant,
   saveRestaurant,
 } from '../features/admin/adminSlice';
+import ScreenHeader from '../components/ScreenHeader';
 
 export default function AdminRestaurantScreen() {
   const dispatch = useAppDispatch();
@@ -92,7 +93,7 @@ export default function AdminRestaurantScreen() {
   if (restaurantLoading) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator size="large" color="#153D30" />
+        <ActivityIndicator size="large" color="#C54812" />
         <Text style={styles.loadingText}>
           Loading restaurant information...
         </Text>
@@ -115,10 +116,12 @@ export default function AdminRestaurantScreen() {
   }
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-    >
+    <View style={styles.screen}>
+      <ScreenHeader rightLabel="Admin" />
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}
+      >
       <Text style={styles.heading}>Restaurant Management</Text>
       <Text style={styles.subtitle}>
         View and update your restaurant information.
@@ -199,14 +202,19 @@ export default function AdminRestaurantScreen() {
           )}
         </TouchableOpacity>
       </View>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: '#FBF9F6',
+  },
   container: {
     flex: 1,
-    backgroundColor: '#F7F8F6',
+    backgroundColor: '#FBF9F6',
   },
   content: {
     padding: 20,
@@ -221,7 +229,7 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 25,
     fontWeight: 'bold',
-    color: '#153D30',
+    color: '#251A16',
     marginBottom: 8,
   },
   subtitle: {
@@ -254,7 +262,7 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   button: {
-    backgroundColor: '#153D30',
+    backgroundColor: '#C54812',
     padding: 15,
     borderRadius: 8,
     alignItems: 'center',

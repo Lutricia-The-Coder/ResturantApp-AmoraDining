@@ -27,6 +27,7 @@ import type {
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { addCartItem ,editCartItem,} from '../features/cart/cartSlice';
+import ScreenHeader from '../components/ScreenHeader';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'FoodDetails'>;
 
@@ -204,15 +205,21 @@ const handleAddToCart = async () => {
   if (isLoading || !selectedFoodItem) {
     if (error) {
       return (
-        <View style={styles.centerContainer}>
-          <Text style={styles.errorText}>{error}</Text>
+        <View style={styles.screen}>
+          <ScreenHeader onBrandPress={() => navigation.navigate('Menu')} />
+          <View style={styles.centerContainer}>
+            <Text style={styles.errorText}>{error}</Text>
+          </View>
         </View>
       );
     }
 
     return (
-      <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#153D30" />
+      <View style={styles.screen}>
+        <ScreenHeader onBrandPress={() => navigation.navigate('Menu')} />
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color="#C54812" />
+        </View>
       </View>
     );
   }
@@ -269,7 +276,9 @@ const handleAddToCart = async () => {
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <View style={styles.screen}>
+      <ScreenHeader onBrandPress={() => navigation.navigate('Menu')} />
+      <ScrollView style={styles.container}>
       {selectedFoodItem.image_url ? (
         <Image
           source={{ uri: selectedFoodItem.image_url }}
@@ -301,7 +310,7 @@ const handleAddToCart = async () => {
         <Text style={styles.sectionHeading}>Customize Your Meal</Text>
 
         {customizationLoading ? (
-          <ActivityIndicator color="#153D30" />
+          <ActivityIndicator color="#C54812" />
         ) : customizationError ? (
           <Text style={styles.errorText}>{customizationError}</Text>
         ) : (
@@ -397,14 +406,19 @@ const handleAddToCart = async () => {
 </Text>
         </Pressable>
       </View>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: '#FBF9F6',
+  },
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FBF9F6',
   },
   centerContainer: {
     flex: 1,
@@ -418,12 +432,12 @@ const styles = StyleSheet.create({
   },
   imagePlaceholder: {
     height: 260,
-    backgroundColor: '#E5EBE7',
+    backgroundColor: '#EEE8E2',
     justifyContent: 'center',
     alignItems: 'center',
   },
   placeholderText: {
-    color: '#153D30',
+    color: '#251A16',
     fontSize: 22,
     fontWeight: 'bold',
   },
@@ -433,19 +447,19 @@ const styles = StyleSheet.create({
   foodName: {
     fontSize: 26,
     fontWeight: 'bold',
-    color: '#153D30',
+    color: '#251A16',
   },
   foodPrice: {
     fontSize: 21,
     fontWeight: 'bold',
-    color: '#153D30',
+    color: '#C54812',
     marginTop: 10,
     marginBottom: 25,
   },
   sectionHeading: {
     fontSize: 19,
     fontWeight: 'bold',
-    color: '#153D30',
+    color: '#251A16',
     marginTop: 20,
     marginBottom: 10,
   },
@@ -460,14 +474,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 14,
     borderWidth: 1,
-    borderColor: '#D8E0DA',
+    borderColor: '#E6DED7',
     borderRadius: 10,
     marginBottom: 10,
     gap: 10,
   },
   selectedRow: {
-    borderColor: '#153D30',
-    backgroundColor: '#EDF3EF',
+    borderColor: '#C54812',
+    backgroundColor: '#FFF0E8',
   },
   selectionTextContainer: {
     flex: 1,
@@ -483,11 +497,11 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   optionPrice: {
-    color: '#153D30',
+    color: '#C54812',
     fontWeight: '600',
   },
   selectionIndicator: {
-    color: '#153D30',
+    color: '#C54812',
     fontSize: 12,
     fontWeight: 'bold',
   },
@@ -501,7 +515,7 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 8,
-    backgroundColor: '#153D30',
+    backgroundColor: '#C54812',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -522,7 +536,7 @@ const styles = StyleSheet.create({
     marginTop: 25,
     paddingVertical: 15,
     borderTopWidth: 1,
-    borderTopColor: '#D8E0DA',
+    borderTopColor: '#E6DED7',
   },
   totalLabel: {
     fontSize: 18,
@@ -531,7 +545,7 @@ const styles = StyleSheet.create({
   },
   totalPrice: {
     fontSize: 22,
-    color: '#153D30',
+    color: '#C54812',
     fontWeight: 'bold',
   },
   errorText: {
@@ -539,7 +553,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   addToCartButton: {
-    backgroundColor: '#153D30',
+    backgroundColor: '#C54812',
     padding: 16,
     borderRadius: 10,
     alignItems: 'center',

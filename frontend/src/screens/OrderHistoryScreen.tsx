@@ -3,16 +3,23 @@ import { useEffect } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
+import ScreenHeader from '../components/ScreenHeader';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { loadOrders } from '../features/orders/orderSlice';
+import { loadRestaurant } from '../features/admin/adminSlice';
 import type { Order } from '../features/orders/orderTypes';
+import type { RootStackParamList } from '../navigation/RootNavigator';
 
-export default function OrderHistoryScreen() {
+type Props = NativeStackScreenProps<RootStackParamList, 'OrderHistory'>;
+
+export default function OrderHistoryScreen({ navigation }: Props) {
   const dispatch = useAppDispatch();
 
   const { orders, isLoading, error } = useAppSelector(
@@ -21,6 +28,7 @@ export default function OrderHistoryScreen() {
 
   useEffect(() => {
     dispatch(loadOrders());
+    dispatch(loadRestaurant());
   }, [dispatch]);
 
   const formatDate = (date: string) => {
@@ -111,46 +119,53 @@ export default function OrderHistoryScreen() {
     </View>
   );
 
-  if (isLoading && orders.length === 0) {
-    return (
-      <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#153D30" />
-        <Text style={styles.loadingText}>
-          Loading your orders...
-        </Text>
-      </View>
-    );
-  }
-
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>My Orders</Text>
-      <Text style={styles.subtitle}>
-        View your previous orders and payment details.
-      </Text>
+      <ScreenHeader onBrandPress={() => navigation.navigate('Menu')} />
+
+      <Text style={styles.heading}>Your orders</Text>
 
       {error && (
         <Text style={styles.errorText}>{error}</Text>
       )}
 
-      <FlatList
-        data={orders}
-        keyExtractor={(item) => item.id}
-        renderItem={renderOrder}
-        contentContainerStyle={styles.listContent}
-        refreshing={isLoading}
-        onRefresh={() => dispatch(loadOrders())}
-        ListEmptyComponent={
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyTitle}>
-              No orders yet
-            </Text>
-            <Text style={styles.emptyText}>
-              Your orders will appear here after you place an order.
-            </Text>
-          </View>
-        }
-      />
+      {isLoading && orders.length === 0 ? (
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color="#C54812" />
+          <Text style={styles.loadingText}>Loading your orders...</Text>
+        </View>
+      ) : (
+        <FlatList
+          data={orders}
+          keyExtractor={(item) => item.id}
+          renderItem={renderOrder}
+          contentContainerStyle={[
+            styles.listContent,
+            orders.length === 0 && styles.emptyListContent,
+          ]}
+          refreshing={isLoading}
+          onRefresh={() => dispatch(loadOrders())}
+          ListEmptyComponent={
+            error ? undefined : (
+              <View style={styles.emptyContainer}>
+                <View style={styles.emptyIcon}>
+                  <Text style={styles.emptyIconText}>▤</Text>
+                </View>
+                <Text style={styles.emptyTitle}>No orders yet</Text>
+                <Text style={styles.emptyText}>
+                  Once you place an order it will show up here with its live status.
+                </Text>
+                <Pressable
+                  style={styles.browseButton}
+                  onPress={() => navigation.navigate('Menu')}
+                >
+                  <Text style={styles.browseButtonText}>Browse the menu</Text>
+                </Pressable>
+              </View>
+            )
+          }
+        />
+      )}
     </View>
   );
 }
@@ -158,24 +173,25 @@ export default function OrderHistoryScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F8F6',
-    paddingTop: 55,
-    paddingHorizontal: 20,
+    backgroundColor: '#FBF9F6',
   },
   heading: {
-    fontSize: 26,
+    fontSize: 27,
+    fontFamily: 'Georgia',
     fontWeight: '700',
-    color: '#153D30',
-  },
-  subtitle: {
-    fontSize: 14,
-    color: '#777777',
-    marginTop: 6,
-    marginBottom: 20,
+    color: '#241A17',
+    paddingHorizontal: 22,
+    paddingTop: 19,
+    paddingBottom: 8,
   },
   listContent: {
     paddingBottom: 30,
     flexGrow: 1,
+    paddingHorizontal: 22,
+  },
+  emptyListContent: {
+    paddingHorizontal: 0,
+    paddingBottom: 0,
   },
   orderCard: {
     backgroundColor: '#FFFFFF',
@@ -197,7 +213,7 @@ const styles = StyleSheet.create({
   orderId: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#153D30',
+    color: '#251A16',
     marginTop: 3,
   },
   orderDate: {
@@ -236,7 +252,7 @@ const styles = StyleSheet.create({
   totalAmount: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#153D30',
+    color: '#251A16',
   },
   statusRow: {
     flexDirection: 'row',
@@ -258,7 +274,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FBF9F6',
   },
   loadingText: {
     marginTop: 12,
@@ -269,21 +285,54 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 25,
+    paddingBottom: 34,
+    alignSelf: 'stretch',
+  },
+  emptyIcon: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: '#F3EFEB',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  emptyIconText: {
+    color: '#7C7068',
+    fontSize: 26,
   },
   emptyTitle: {
-    fontSize: 18,
+    fontSize: 23,
+    fontFamily: 'Georgia',
     fontWeight: '700',
-    color: '#153D30',
+    color: '#241A17',
   },
   emptyText: {
-    fontSize: 14,
-    color: '#777777',
+    maxWidth: 330,
+    fontSize: 15,
+    color: '#6E7F9F',
     textAlign: 'center',
-    marginTop: 8,
-    lineHeight: 21,
+    marginTop: 12,
+    lineHeight: 23,
+  },
+  browseButton: {
+    minWidth: 182,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: '#C54812',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 27,
+    paddingHorizontal: 22,
+  },
+  browseButtonText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
   },
   errorText: {
     color: '#C0392B',
-    marginBottom: 12,
+    marginHorizontal: 22,
+    marginTop: 8,
   },
 });

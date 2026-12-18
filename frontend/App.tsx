@@ -1,11 +1,17 @@
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   Linking,
+  StyleSheet,
+  View,
 } from 'react-native';
 import { Provider } from 'react-redux';
-import { NavigationContainer } from '@react-navigation/native';
+import {
+  NavigationContainer,
+  type InitialState,
+} from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 
 import { store } from './src/store/store';
@@ -16,17 +22,60 @@ import {
   loadOrders,
 } from './src/features/orders/orderSlice';
 import { loadCart } from './src/features/cart/cartSlice';
+import { loadRestaurant } from './src/features/admin/adminSlice';
 import RootNavigator from './src/navigation/RootNavigator';
 import api from './src/services/api';
+import {
+  clearNavigationState,
+  loadNavigationState,
+  saveNavigationState,
+} from './src/utils/navigationStateStorage';
+
+const PRIVATE_ROUTES = new Set([
+  'Cart',
+  'Checkout',
+  'OrderHistory',
+  'Profile',
+  'AdminDashboard',
+  'AdminRestaurant',
+  'AdminFood',
+]);
+
+const ADMIN_ROUTES = new Set([
+  'AdminDashboard',
+  'AdminRestaurant',
+  'AdminFood',
+]);
+
+const getRouteNames = (state: InitialState): string[] => {
+  const names: string[] = [];
+
+  const visit = (navigationState: InitialState) => {
+    for (const route of navigationState.routes ?? []) {
+      names.push(route.name);
+      if (route.state) {
+        visit(route.state as InitialState);
+      }
+    }
+  };
+
+  visit(state);
+  return names;
+};
 
 function AppContent() {
   const dispatch = useAppDispatch();
 
-  const { isInitializing, isAuthenticated } = useAppSelector(
+  const { isInitializing, isAuthenticated, user } = useAppSelector(
     (state) => state.auth
   );
 
   const processedReference = useRef<string | null>(null);
+  const reportedNavigationError = useRef(false);
+  const [navigationState, setNavigationState] = useState<
+    InitialState | undefined
+  >();
+  const [navigationStateLoaded, setNavigationStateLoaded] = useState(false);
 
   useEffect(() => {
     const interceptor = api.interceptors.request.use((config) => {
@@ -40,11 +89,74 @@ function AppContent() {
     });
 
     dispatch(restoreSession());
+    dispatch(loadRestaurant());
 
     return () => {
       api.interceptors.request.eject(interceptor);
     };
   }, [dispatch]);
+
+  useEffect(() => {
+    if (isInitializing || navigationStateLoaded) {
+      return;
+    }
+
+    let active = true;
+
+    const restoreNavigationState = async () => {
+      try {
+        const savedState = await loadNavigationState();
+        if (!active) {
+          return;
+        }
+
+        if (savedState) {
+          const routeNames = getRouteNames(savedState);
+          const hasUnauthenticatedPrivateRoute =
+            !isAuthenticated &&
+            routeNames.some((routeName) => PRIVATE_ROUTES.has(routeName));
+          const hasUnauthorizedAdminRoute =
+            user?.role !== 'admin' &&
+            routeNames.some((routeName) => ADMIN_ROUTES.has(routeName));
+
+          if (hasUnauthenticatedPrivateRoute || hasUnauthorizedAdminRoute) {
+            await clearNavigationState();
+          } else {
+            setNavigationState(savedState);
+          }
+        }
+      } catch {
+        try {
+          await clearNavigationState();
+        } catch {
+          if (!reportedNavigationError.current) {
+            reportedNavigationError.current = true;
+            Alert.alert(
+              'Navigation restore failed',
+              'Saved screen state could not be restored or cleared.'
+            );
+          }
+        }
+
+        if (!reportedNavigationError.current) {
+          reportedNavigationError.current = true;
+          Alert.alert(
+            'Navigation restore failed',
+            'Your last screen could not be restored. The app will open the menu.'
+          );
+        }
+      } finally {
+        if (active) {
+          setNavigationStateLoaded(true);
+        }
+      }
+    };
+
+    void restoreNavigationState();
+    return () => {
+      active = false;
+    };
+  }, [isInitializing, isAuthenticated, navigationStateLoaded, user?.role]);
 
   useEffect(() => {
     if (isInitializing || !isAuthenticated) {
@@ -113,13 +225,47 @@ function AppContent() {
     };
   }, [dispatch, isInitializing, isAuthenticated]);
 
+  if (isInitializing || !navigationStateLoaded) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#C54812" />
+      </View>
+    );
+  }
+
   return (
-    <NavigationContainer>
+    <NavigationContainer
+      initialState={navigationState}
+      onStateChange={(state) => {
+        if (!state) {
+          return;
+        }
+
+        void saveNavigationState(state).catch(() => {
+          if (!reportedNavigationError.current) {
+            reportedNavigationError.current = true;
+            Alert.alert(
+              'Navigation save failed',
+              'The current screen could not be saved for your next visit.'
+            );
+          }
+        });
+      }}
+    >
       <StatusBar style="auto" />
       <RootNavigator />
     </NavigationContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FBF9F6',
+  },
+});
 
 export default function App() {
   return (
