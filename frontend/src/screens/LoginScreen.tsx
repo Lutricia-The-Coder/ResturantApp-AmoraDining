@@ -11,6 +11,7 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { useAppDispatch, useAppSelector } from '../store/hooks';
@@ -26,6 +27,7 @@ export default function LoginScreen({ navigation }: Props) {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
   const handleLogin = async () => {
     if (!email.trim() || !password) {
@@ -59,22 +61,38 @@ export default function LoginScreen({ navigation }: Props) {
         <Text style={styles.heading}>Welcome to Amora Dining</Text>
         <Text style={styles.subtitle}>Sign in to continue</Text>
 
+      <Text style={styles.label}>Email Address</Text>
       <TextInput
         style={styles.input}
-        placeholder="Email address"
+        placeholder="Enter your email address"
         keyboardType="email-address"
         autoCapitalize="none"
         value={email}
         onChangeText={setEmail}
       />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
+      <Text style={styles.label}>Password</Text>
+      <View style={styles.passwordInputContainer}>
+        <TextInput
+          style={styles.passwordInput}
+          placeholder="Enter your password"
+          secureTextEntry={!isPasswordVisible}
+          value={password}
+          onChangeText={setPassword}
+        />
+        <TouchableOpacity
+          style={styles.passwordVisibilityButton}
+          onPress={() => setIsPasswordVisible((visible) => !visible)}
+          accessibilityRole="button"
+          accessibilityLabel={isPasswordVisible ? 'Hide password' : 'Show password'}
+        >
+          <Feather
+            name={isPasswordVisible ? 'eye-off' : 'eye'}
+            size={20}
+            color="#666666"
+          />
+        </TouchableOpacity>
+      </View>
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
@@ -136,6 +154,30 @@ const styles = StyleSheet.create({
     padding: 15,
     marginBottom: 16,
     fontSize: 16,
+  },
+  label: {
+    color: '#333333',
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+  passwordInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#DDDDDD',
+    borderRadius: 10,
+    marginBottom: 16,
+    paddingRight: 12,
+    backgroundColor: '#FFFFFF',
+  },
+  passwordInput: {
+    flex: 1,
+    padding: 15,
+    fontSize: 16,
+  },
+  passwordVisibilityButton: {
+    padding: 4,
   },
   button: {
     backgroundColor: '#C54812',

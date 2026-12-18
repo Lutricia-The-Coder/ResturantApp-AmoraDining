@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   ScrollView,
 } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { useAppDispatch, useAppSelector } from '../store/hooks';
@@ -27,9 +28,12 @@ export default function RegisterScreen({ navigation }: Props) {
   const [surname, setSurname] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [contactNumber, setContactNumber] = useState('');
   const [address, setAddress] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] =
+    useState(false);
   const [validationError, setValidationError] = useState('');
 
   const handleRegister = async () => {
@@ -126,22 +130,56 @@ export default function RegisterScreen({ navigation }: Props) {
       />
 
       <Text style={styles.label}>Password</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Enter a password"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
+      <View style={styles.passwordInputContainer}>
+        <TextInput
+          style={styles.passwordInput}
+          placeholder="Enter a password"
+          secureTextEntry={!isPasswordVisible}
+          value={password}
+          onChangeText={setPassword}
+        />
+        <TouchableOpacity
+          style={styles.passwordVisibilityButton}
+          onPress={() => setIsPasswordVisible((visible) => !visible)}
+          accessibilityRole="button"
+          accessibilityLabel={isPasswordVisible ? 'Hide password' : 'Show password'}
+        >
+          <Feather
+            name={isPasswordVisible ? 'eye-off' : 'eye'}
+            size={20}
+            color="#666666"
+          />
+        </TouchableOpacity>
+      </View>
 
       <Text style={styles.label}>Confirm Password</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Re-enter your password"
-        secureTextEntry
-        value={confirmPassword}
-        onChangeText={setConfirmPassword}
-      />
+      <View style={styles.passwordInputContainer}>
+        <TextInput
+          style={styles.passwordInput}
+          placeholder="Re-enter your password"
+          secureTextEntry={!isConfirmPasswordVisible}
+          value={confirmPassword}
+          onChangeText={setConfirmPassword}
+        />
+        <TouchableOpacity
+          style={styles.passwordVisibilityButton}
+          onPress={() =>
+            setIsConfirmPasswordVisible((visible) => !visible)
+          }
+          accessibilityRole="button"
+          accessibilityLabel={
+            isConfirmPasswordVisible
+              ? 'Hide confirmation password'
+              : 'Show confirmation password'
+          }
+        >
+          <Feather
+            name={isConfirmPasswordVisible ? 'eye-off' : 'eye'}
+            size={20}
+            color="#666666"
+          />
+        </TouchableOpacity>
+      </View>
 
       {validationError ? (
         <Text style={styles.error}>{validationError}</Text>
@@ -202,6 +240,24 @@ const styles = StyleSheet.create({
     padding: 15,
     marginBottom: 14,
     fontSize: 16,
+  },
+  passwordInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#DDDDDD',
+    borderRadius: 10,
+    marginBottom: 14,
+    paddingRight: 12,
+    backgroundColor: '#FFFFFF',
+  },
+  passwordInput: {
+    flex: 1,
+    padding: 15,
+    fontSize: 16,
+  },
+  passwordVisibilityButton: {
+    padding: 4,
   },
   label: {
     color: '#333333',
