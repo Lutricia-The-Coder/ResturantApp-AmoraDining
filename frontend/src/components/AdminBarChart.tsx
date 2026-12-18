@@ -1,5 +1,5 @@
 
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 interface ChartData {
   label: string;
@@ -21,6 +21,8 @@ export default function AdminBarChart({
   data,
   formatValue = (value) => String(value),
 }: AdminBarChartProps) {
+  const { width } = useWindowDimensions();
+  const labelWidth = width < 360 ? 78 : width < 440 ? 95 : 115;
   const maxValue = Math.max(...data.map((item) => item.value), 1);
 
   return (
@@ -32,7 +34,9 @@ export default function AdminBarChart({
 
         return (
           <View key={item.label} style={styles.chartRow}>
-            <Text style={styles.label}>{item.label}</Text>
+            <Text style={[styles.label, { width: labelWidth }]}>
+              {item.label}
+            </Text>
 
             <View style={styles.barBackground}>
               <View
@@ -70,7 +74,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   label: {
-    width: 115,
     color: '#555555',
     fontSize: 12,
     textTransform: 'capitalize',

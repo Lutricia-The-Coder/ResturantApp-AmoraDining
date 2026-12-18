@@ -37,6 +37,7 @@ export default function CartScreen({ navigation }: CartScreenProps) {
   const dispatch = useAppDispatch();
   const { width } = useWindowDimensions();
   const isNarrow = width < 600;
+  const itemImageSize = width < 360 ? 72 : 100;
 const [customizationLabels, setCustomizationLabels] = useState<
   Record<string, string[]>
 >({});
@@ -183,10 +184,18 @@ const [customizationLabels, setCustomizationLabels] = useState<
       {item.image_url ? (
         <Image
           source={{ uri: item.image_url }}
-          style={styles.foodImage}
+          style={[
+            styles.foodImage,
+            { width: itemImageSize, height: itemImageSize + 10 },
+          ]}
         />
       ) : (
-        <View style={styles.imagePlaceholder}>
+        <View
+          style={[
+            styles.imagePlaceholder,
+            { width: itemImageSize, height: itemImageSize + 10 },
+          ]}
+        >
           <Text style={styles.placeholderText}>No image</Text>
         </View>
       )}
@@ -304,7 +313,10 @@ const [customizationLabels, setCustomizationLabels] = useState<
             Start with something off the fire. Sides, extras and drinks can all be added as you go.
           </Text>
           <Pressable
-            style={styles.browseButton}
+            style={[
+              styles.browseButton,
+              isNarrow && { width: width - 48, minWidth: 0 },
+            ]}
             onPress={() => navigation.navigate('Menu')}
           >
             <Text style={styles.browseButtonText}>Browse the menu</Text>
@@ -450,7 +462,7 @@ const styles = StyleSheet.create({
     borderTopColor: '#E9E6E2',
   },
   navItem: {
-    width: 90,
+    flex: 1,
     alignItems: 'center',
   },
   navIcon: {

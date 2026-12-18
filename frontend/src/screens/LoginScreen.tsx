@@ -1,6 +1,9 @@
 
 import { useState } from 'react';
 import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
   View,
   Text,
   TextInput,
@@ -44,7 +47,15 @@ export default function LoginScreen({ navigation }: Props) {
   return (
     <View style={styles.screen}>
       <ScreenHeader />
-      <View style={styles.container}>
+      <KeyboardAvoidingView
+        style={styles.keyboardArea}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={74}
+      >
+        <ScrollView
+          contentContainerStyle={styles.container}
+          keyboardShouldPersistTaps="handled"
+        >
         <Text style={styles.heading}>Welcome to Amora Dining</Text>
         <Text style={styles.subtitle}>Sign in to continue</Text>
 
@@ -84,7 +95,8 @@ export default function LoginScreen({ navigation }: Props) {
           Don't have an account? Register
         </Text>
       </TouchableOpacity>
-      </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
@@ -94,10 +106,14 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FBF9F6',
   },
-  container: {
+  keyboardArea: {
     flex: 1,
+  },
+  container: {
+    flexGrow: 1,
     justifyContent: 'center',
-    padding: 24,
+    paddingHorizontal: 20,
+    paddingVertical: 24,
     backgroundColor: '#FBF9F6',
   },
   heading: {

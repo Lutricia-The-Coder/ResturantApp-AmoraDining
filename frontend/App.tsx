@@ -13,6 +13,10 @@ import {
   type InitialState,
 } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+} from 'react-native-safe-area-context';
 
 import { store } from './src/store/store';
 import { restoreSession } from './src/features/auth/authSlice';
@@ -234,31 +238,38 @@ function AppContent() {
   }
 
   return (
-    <NavigationContainer
-      initialState={navigationState}
-      onStateChange={(state) => {
-        if (!state) {
-          return;
-        }
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+        <NavigationContainer
+          initialState={navigationState}
+          onStateChange={(state) => {
+            if (!state) {
+              return;
+            }
 
-        void saveNavigationState(state).catch(() => {
-          if (!reportedNavigationError.current) {
-            reportedNavigationError.current = true;
-            Alert.alert(
-              'Navigation save failed',
-              'The current screen could not be saved for your next visit.'
-            );
-          }
-        });
-      }}
-    >
-      <StatusBar style="auto" />
-      <RootNavigator />
-    </NavigationContainer>
+            void saveNavigationState(state).catch(() => {
+              if (!reportedNavigationError.current) {
+                reportedNavigationError.current = true;
+                Alert.alert(
+                  'Navigation save failed',
+                  'The current screen could not be saved for your next visit.'
+                );
+              }
+            });
+          }}
+        >
+          <StatusBar style="auto" />
+          <RootNavigator />
+        </NavigationContainer>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
   loadingContainer: {
     flex: 1,
     alignItems: 'center',

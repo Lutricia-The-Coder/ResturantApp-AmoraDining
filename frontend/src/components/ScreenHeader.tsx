@@ -22,6 +22,7 @@ export default function ScreenHeader({
   horizontalPadding,
 }: ScreenHeaderProps) {
   const { width } = useWindowDimensions();
+  const isCompact = width < 360;
   const restaurantName = useAppSelector(
     (state) => state.admin.restaurant?.name
   );
@@ -34,6 +35,7 @@ export default function ScreenHeader({
         {
           paddingHorizontal:
             horizontalPadding ?? (width < 600 ? 16 : 40),
+          height: isCompact ? 64 : 74,
         },
       ]}
     >
@@ -44,22 +46,37 @@ export default function ScreenHeader({
         accessibilityRole={onBrandPress ? 'button' : undefined}
         accessibilityLabel={onBrandPress ? 'Go to menu' : undefined}
       >
-        <View style={styles.brandMark}>
-          <Text style={styles.brandMarkText}>A</Text>
+        <View
+          style={[
+            styles.brandMark,
+            isCompact && { width: 36, height: 36, marginRight: 8 },
+          ]}
+        >
+          <Text style={[styles.brandMarkText, isCompact && { fontSize: 17 }]}>
+            A
+          </Text>
         </View>
-        <Text style={styles.brandName} numberOfLines={1}>
+        <Text
+          style={[styles.brandName, isCompact && { fontSize: 17 }]}
+          numberOfLines={1}
+        >
           {brandName}
         </Text>
       </Pressable>
 
       <Pressable
-        style={styles.statusBadge}
+        style={[
+          styles.statusBadge,
+          isCompact && { paddingHorizontal: 8, paddingVertical: 6 },
+        ]}
         onPress={onStatusPress}
         disabled={!onStatusPress}
         accessibilityRole={onStatusPress ? 'button' : undefined}
       >
         <View style={styles.statusDot} />
-        <Text style={styles.statusText}>{rightLabel}</Text>
+        <Text style={[styles.statusText, isCompact && { fontSize: 11 }]}>
+          {rightLabel}
+        </Text>
       </Pressable>
     </View>
   );

@@ -72,7 +72,11 @@ export default function RegisterScreen({ navigation }: Props) {
   return (
     <View style={styles.screen}>
       <ScreenHeader />
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
       <Text style={styles.heading}>Create Your Account</Text>
       <Text style={styles.subtitle}>
         Join Amora Dining and enjoy delicious meals.

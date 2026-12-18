@@ -32,7 +32,8 @@ export default function MenuScreen({ navigation }: Props) {
   const { width } = useWindowDimensions();
   const isNarrow = width < 600;
   const horizontalPadding = isNarrow ? 16 : 40;
-  const imageSize = isNarrow ? 110 : 150;
+  const imageSize =
+    width < 350 ? 80 : width < 420 ? 96 : isNarrow ? 110 : 150;
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
 
@@ -104,14 +105,22 @@ export default function MenuScreen({ navigation }: Props) {
       <View
         style={[
           styles.foodInfo,
-          isNarrow ? { paddingHorizontal: 12, paddingVertical: 12 } : null,
+          isNarrow
+            ? {
+                paddingHorizontal: width < 350 ? 8 : 12,
+                paddingVertical: 12,
+              }
+            : null,
         ]}
       >
         <Text
           style={[
             styles.foodName,
             isNarrow
-              ? { fontSize: 17, paddingRight: 75 }
+              ? {
+                  fontSize: width < 350 ? 15 : 17,
+                  paddingRight: width < 350 ? 54 : 65,
+                }
               : null,
           ]}
           numberOfLines={2}
@@ -141,7 +150,11 @@ export default function MenuScreen({ navigation }: Props) {
         style={[
           styles.foodPrice,
           isNarrow
-            ? { right: 12, top: 12, fontSize: 15 }
+            ? {
+                right: width < 350 ? 8 : 12,
+                top: 12,
+                fontSize: width < 350 ? 13 : 15,
+              }
             : null,
         ]}
       >
@@ -215,6 +228,7 @@ export default function MenuScreen({ navigation }: Props) {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        style={styles.categoryScroll}
         contentContainerStyle={styles.categoryList}
       >
         <Pressable
@@ -376,8 +390,13 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   categoryList: {
-    flexGrow: 0,
+    alignItems: 'center',
     paddingBottom: 12,
+  },
+  categoryScroll: {
+    height: 54,
+    flexGrow: 0,
+    flexShrink: 0,
   },
   categoryButton: {
     backgroundColor: '#FFFFFF',
@@ -521,7 +540,7 @@ const styles = StyleSheet.create({
     borderTopColor: '#E9E6E2',
   },
   navItem: {
-    width: 90,
+    flex: 1,
     alignItems: 'center',
   },
   navIcon: {
