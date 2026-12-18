@@ -4,27 +4,52 @@
 
 Amora Dining is a full-stack restaurant ordering mobile application developed using React Native, Expo, TypeScript, Node.js, Express, and PostgreSQL.
 
-The application allows customers to create accounts, browse restaurant menus, customise food items, manage their shopping carts, make payments, and track their orders.
+The application allows customers to create accounts, browse restaurant menus, customise food items, manage shopping carts, make payments, and track their orders.
 
 It also provides an administrator dashboard for managing restaurant information, food items, customer orders, and sales analytics.
 
-The application is developed as an Android-compatible mobile application and can be built into an APK for installation on Android devices.
+The application supports Android devices and can be built into an installable APK using Expo Application Services (EAS Build). A web version can also be deployed using Vercel.
 
-## 2. Design
+## 2. Application Design
 
-**Amora Dining Wireframes:**
-
+**Amora Dining Wireframes:**<br>
 https://www.figma.com/design/6RgfT7xO2gyexsTfVI5RLI
+
+**Amora Dining Moodboard:**<br>
+https://www.figma.com/board/cAe97pHgMH630erJbkl1Xy
+
+**Amora Dining Interactive Prototype:**<br>
+https://www.figma.com/design/Fd4aTRXXNFwlJruMmywONk
+
+**Amora Dining APK to install**
+https://drive.google.com/file/d/1GiBA_uv4VYr1_GrB3JynBUYJPHVgh9gF/view?usp=sharing
+
+## Preview
+
+<table>
+  <tr>
+    <td align="center"><strong>Menu</strong><br><img src="assets/preview/menu.jpg" alt="Amora Dining menu screen" width="220"></td>
+    <td align="center"><strong>Cart</strong><br><img src="assets/preview/cart.jpg" alt="Amora Dining cart screen" width="220"></td>
+    <td align="center"><strong>Profile</strong><br><img src="assets/preview/profile.jpg" alt="Amora Dining customer profile screen" width="220"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Checkout</strong><br><img src="assets/preview/checkout.jpg" alt="Amora Dining checkout screen" width="220"></td>
+    <td align="center"><strong>Orders</strong><br><img src="assets/preview/orders.jpg" alt="Amora Dining orders screen" width="220"></td>
+    <td align="center"><strong>Order History</strong><br><img src="assets/preview/order-history.jpg" alt="Amora Dining order history screen" width="220"></td>
+  </tr>
+</table>
 
 ## 3. Main Features
 
 ### Customer Features
+
 - Customer registration and login.
 - Customer profile viewing and updating.
 - Browse food categories and available menu items.
 - View food item descriptions, ingredients, images, and prices.
-- Customise food items by selecting sides, drinks, and extras.
-- Remove optional ingredients.
+- Customise food items using sides, drinks, and extras.
+- Additional prices for selected customisation options.
+- Ingredient-removal requests.
 - Add food items to the shopping cart.
 - Update cart quantities.
 - Edit food item customisations.
@@ -34,8 +59,10 @@ https://www.figma.com/design/6RgfT7xO2gyexsTfVI5RLI
 - Update the delivery address during checkout.
 - Make payments using Paystack hosted checkout.
 - View order history and order details.
+- View payment and order statuses.
 
 ### Administrator Features
+
 - Administrator dashboard.
 - View customer orders and payment statuses.
 - View order and revenue analytics.
@@ -44,10 +71,12 @@ https://www.figma.com/design/6RgfT7xO2gyexsTfVI5RLI
 - Update existing food items.
 - Delete food items.
 - Manage menu availability.
+- Manage food customisation options for individual menu items.
 
 ## 4. Technologies Used
 
 ### Frontend
+
 - React Native
 - Expo
 - TypeScript
@@ -58,14 +87,22 @@ https://www.figma.com/design/6RgfT7xO2gyexsTfVI5RLI
 - Expo SecureStore
 
 ### Backend
+
 - Node.js
 - Express.js
 - TypeScript
 - PostgreSQL
-- Neon Database
+- Neon PostgreSQL
 - JSON Web Tokens (JWT)
 - bcryptjs
 - Paystack Payment Integration
+
+### Deployment and Build Tools
+
+- Git and GitHub
+- Render – Backend hosting
+- Vercel – Frontend web hosting
+- Expo Application Services (EAS) – Android APK builds
 
 ## 5. Project Structure
 
@@ -74,20 +111,37 @@ AmoraDining/
 │
 ├── backend/
 │   ├── src/
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   └── server.ts
 │   ├── package.json
-│   └── tsconfig.json
+│   ├── tsconfig.json
+│   └── .env
 │
 ├── frontend/
 │   ├── src/
+│   │   ├── components/
+│   │   ├── features/
+│   │   ├── navigation/
+│   │   ├── screens/
+│   │   ├── services/
+│   │   ├── store/
+│   │   └── utils/
 │   ├── assets/
+│   ├── App.tsx
+│   ├── app.json
+│   ├── eas.json
 │   └── package.json
 │
 ├── assets/
-│
+├── .gitignore
 └── README.md
 ```
 
-The frontend and backend are organised into separate folders.
+The frontend and backend are organised into separate folders to maintain a clear separation of responsibilities.
 
 ## 6. Requirements
 
@@ -96,9 +150,10 @@ Before running the application, install:
 - Node.js
 - npm
 - Expo development tools
-- Android device or Android emulator (for Android testing)
+- Android device or Android emulator for Android testing
 - PostgreSQL database or Neon PostgreSQL account
-- Paystack test API credentials
+- Paystack API credentials
+- Git
 
 ## 7. Backend Installation and Setup
 
@@ -134,17 +189,13 @@ Add your own configuration values:
 PORT=5000
 DATABASE_URL=your_postgresql_connection_string
 JWT_SECRET=your_private_jwt_secret
-PAYSTACK_SECRET_KEY=your_paystack_test_secret_key
-PAYSTACK_CALLBACK_URL=https://amora-dining-api.onrender.com/api/orders/payment/callback
-PAYSTACK_APP_RETURN_URL=amoradining://payment-return
+PAYSTACK_SECRET_KEY=your_paystack_secret_key
+PAYSTACK_CALLBACK_URL=https://amora-dining-api.onrender.com/api/payment/return
 ```
 
 Replace the example values with your actual credentials.
 
-Set `PAYSTACK_CALLBACK_URL` to the public backend callback endpoint. For an
-installed app, keep `PAYSTACK_APP_RETURN_URL=amoradining://payment-return`.
-For Expo Go testing, set it to
-`exp://<expo-dev-server-host>:8081/--/payment-return`.
+The callback URL must match the public callback endpoint configured in the backend.
 
 **Important:** Never upload your `.env` file, database password, JWT secret, or Paystack secret key to GitHub.
 
@@ -156,7 +207,7 @@ For development, run:
 npm.cmd run dev
 ```
 
-The backend API will run at:
+The local backend API runs at:
 
 ```text
 http://localhost:5000
@@ -181,8 +232,6 @@ To run the compiled backend:
 ```powershell
 npm.cmd start
 ```
-
-Keep the backend terminal running while using the application.
 
 ## 8. Frontend Installation and Setup
 
@@ -224,15 +273,13 @@ npx.cmd expo start --android
 
 To test on a physical Android device, install Expo Go and scan the QR code displayed by Expo.
 
-The Android device and development computer must be connected to the same Wi-Fi network when using a locally running backend.
+When using a locally running backend, the Android device and development computer must be able to communicate over the network.
 
-## 9. Building the Android APK
+## 9. Android APK Build
 
-Amora Dining can be packaged into an Android APK using Expo Application Services (EAS Build).
+Amora Dining can be packaged into an installable Android APK using Expo Application Services (EAS Build).
 
 ### Step 1: Install EAS CLI
-
-From the frontend folder, run:
 
 ```powershell
 npm.cmd install -g eas-cli
@@ -244,29 +291,23 @@ npm.cmd install -g eas-cli
 eas.cmd login
 ```
 
-Sign in using your Expo account.
-
 ### Step 3: Configure the Android application
 
-Check the frontend `app.json` file and make sure the application has an Android package identifier.
+The frontend `app.json` contains the Expo application configuration.
 
-For example:
+The Android package identifier is:
 
-```json
-{
-  "expo": {
-    "name": "Amora Dining",
-    "slug": "amora-dining",
-    "android": {
-      "package": "com.amoradining.app"
-    }
-  }
-}
+```text
+com.amoradining.app
 ```
 
-Keep your existing Expo configuration and add or update the relevant properties rather than replacing other settings.
+The application also uses the custom URL scheme:
 
-The Android package identifier must be unique.
+```text
+amoradining
+```
+
+This allows the installed application to receive supported payment-return deep links.
 
 ### Step 4: Configure EAS Build
 
@@ -276,18 +317,21 @@ Run:
 eas.cmd build:configure
 ```
 
-Follow the prompts to configure the project.
+### Step 5: Configure the APK build profile
 
-### Step 5: Create the APK build profile
-
-Create an `eas.json` file inside the frontend folder with the following configuration:
+The `frontend/eas.json` file contains the following build configuration:
 
 ```json
 {
   "cli": {
-    "version": ">= 16.0.0"
+    "version": ">= 28.5.0",
+    "appVersionSource": "remote"
   },
   "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
     "preview": {
       "distribution": "internal",
       "android": {
@@ -295,35 +339,32 @@ Create an `eas.json` file inside the frontend folder with the following configur
       }
     },
     "production": {
-      "android": {
-        "buildType": "app-bundle"
-      }
+      "autoIncrement": true
     }
+  },
+  "submit": {
+    "production": {}
   }
 }
 ```
 
 ### Step 6: Build the Android APK
 
-Run this command from the frontend folder:
+Run from the frontend folder:
 
 ```powershell
 eas.cmd build --platform android --profile preview
 ```
 
-EAS will upload the project and build the Android APK remotely.
-
-When the build is complete, Expo will provide a link to download the APK.
+EAS uploads the project and builds the Android APK remotely.
 
 ### Step 7: Install the APK
 
-1. Download the generated APK to your Android device.
-2. Open the downloaded APK.
+1. Open the completed build link provided by Expo.
+2. Download the APK onto an Android device.
 3. Allow installation from the relevant source if Android requests permission.
-4. Complete the installation.
-5. Open Amora Dining.
-
-**Important:** The APK must connect to a publicly accessible backend API when used outside your development computer's local network. Before distributing the APK, deploy the backend to a hosting service and update the frontend API base URL to use the deployed HTTPS API address. Do not use `localhost` or a private Wi-Fi IP address as the production API address.
+4. Install Amora Dining.
+5. Open the application and test its features.
 
 ## 10. Payment Integration
 
@@ -331,11 +372,21 @@ Amora Dining uses Paystack hosted checkout for payment processing.
 
 The backend initialises payment transactions and verifies payment results before confirming orders.
 
-Only safe card display information, such as the card brand and last four digits, is stored after successful payment verification.
+The payment process includes:
+
+1. The customer proceeds to checkout.
+2. The backend creates an order and initialises a Paystack transaction.
+3. The customer completes payment through Paystack hosted checkout.
+4. Paystack returns the customer through the configured callback.
+5. The application receives the payment reference and requests backend verification.
+6. The backend verifies the transaction with Paystack.
+7. A successful payment updates the order payment status and confirms the order.
+
+Only safe card display information, such as card brand and the last four digits, is stored after successful payment verification.
 
 Raw card numbers and CVVs are not stored by the application.
 
-Paystack test credentials and test payment details should be used during development.
+Paystack test credentials should be used during development and testing.
 
 ## 11. Database
 
@@ -354,7 +405,35 @@ The database stores information relating to:
 - Orders
 - Order items
 
-## 12. Running the Complete Application
+Food customisation options are associated with individual menu items and include sides, drinks, extras, and their additional prices.
+
+## 12. Deployment
+
+### Backend Hosting – Render
+
+The backend is deployed using Render.
+
+**Backend API:**
+
+https://amora-dining-api.onrender.com
+
+**Health Check:**
+
+https://amora-dining-api.onrender.com/api/health
+
+The backend uses Neon PostgreSQL for database storage and Paystack for payment processing.
+
+### Frontend Hosting – Vercel
+
+The frontend web application is deployed through Vercel.
+
+The Vercel deployment is connected to the project's GitHub repository and uses the `frontend` folder as its root directory.
+
+The Expo web export produces the `dist` output directory.
+
+The deployed frontend communicates with the hosted Render API over HTTPS.
+
+## 13. Running the Complete Application Locally
 
 For local development, two terminal windows are required.
 
@@ -372,30 +451,43 @@ cd C:\Users\Admin\AmoraDining\frontend
 npx.cmd expo start
 ```
 
-Both servers must be running for the frontend to communicate with the backend.
+Both servers must be running for the frontend to communicate with the local backend.
 
 For Android APK installation outside the local development environment, the backend must be deployed and accessible over HTTPS.
 
-## 13. Security Notes
+## 14. Security Notes
 
-- Passwords are securely hashed before storage.
+- Passwords are hashed before storage using bcryptjs.
 - Protected API endpoints require authentication.
 - Administrator endpoints require administrator access.
 - Sensitive environment variables must not be committed to source control.
-- Raw payment card details and CVVs are not stored in the application.
+- Raw payment card details and CVVs are not stored.
+- Payment verification is performed through the backend.
+- Database access is handled through the backend API.
 
-## 14. Repository
+## 15. GitHub Repository
 
-**GitHub Repository:**
+**Amora Dining GitHub Repository:**
 
 https://github.com/Lutricia-The-Coder/ResturantApp-AmoraDining.git
 
 ---
 
-**Project Name:** Amora Dining  
-**Project Type:** Restaurant Ordering Mobile Application  
-**Frontend:** React Native, Expo, TypeScript  
-**Backend:** Node.js, Express, TypeScript  
-**Database:** Neon PostgreSQL  
-**Payment Integration:** Paystack  
-**Android Build:** Expo Application Services (EAS Build)
+## Project Information
+
+| Detail | Description |
+|---|---|
+| Project Name | Amora Dining |
+| Project Type | Restaurant Ordering Application |
+| Frontend | React Native, Expo, TypeScript |
+| State Management | Redux Toolkit |
+| Backend | Node.js, Express, TypeScript |
+| Database | Neon PostgreSQL |
+| Authentication | JWT and bcryptjs |
+| Payment Integration | Paystack |
+| Backend Hosting | Render |
+| Frontend Hosting | Vercel |
+| Android Build | Expo EAS Build |
+| Android Package | `com.amoradining.app` |
+
+**Amora Dining – Restaurant Ordering Application**
